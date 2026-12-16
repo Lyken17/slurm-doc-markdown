@@ -2,8 +2,6 @@
 
 # [Slurm Workload Manager](/)
 
-[SchedMD](https://www.schedmd.com/)
-
 ## Navigation
 
 [Slurm Workload Manager](/)
@@ -49,6 +47,80 @@ client must be careful to always use the current generated specification for
 any target slurmrestd daemon. Development of clients should always be designed
 to use the highest version of the plugins available to avoid needing to port
 clients sooner than would be otherwise required.
+
+## Slurm 26.11.1
+
+### data\_parser/v0.0.46
+
+#### Modified Fields
+
+|  |  |
+| --- | --- |
+| Replaced | .components.schemas["v0.0.46\_job"].properties.required.properties.memory\_per\_cpu.description = "Minimum memory in mebibytes per allocated CPU (64 bit integer number with flags)"; |
+| Replaced | .components.schemas["v0.0.46\_job"].properties.required.properties.memory\_per\_node.description = "Minimum memory in mebibytes per allocated node (64 bit integer number with flags)"; |
+| Replaced | .components.schemas["v0.0.46\_job\_desc\_msg"].properties.cpus\_per\_tres.description = "Comma-separated list of TRES indicating how many CPUs should be allocated for each specified TRES (e.g. \"gres/gpu=4\"; currently only used for gres/gpu)"; |
+| Replaced | .components.schemas["v0.0.46\_job\_desc\_msg"].properties.memory\_per\_cpu.description = "Minimum memory in mebibytes per allocated CPU (64 bit integer number with flags)"; |
+| Replaced | .components.schemas["v0.0.46\_job\_desc\_msg"].properties.memory\_per\_node.description = "Minimum memory in mebibytes per allocated node (64 bit integer number with flags)"; |
+| Replaced | .components.schemas["v0.0.46\_job\_desc\_msg"].properties.memory\_per\_tres.description = "Comma-separated list of TRES indicating how much memory in mebibytes should be allocated for each specified TRES (e.g. \"gres/gpu=1024\"; currently only used for gres/gpu)"; |
+| Replaced | .components.schemas["v0.0.46\_job\_desc\_msg"].properties.tres\_per\_job.description = "Comma-separated list of TRES counts to be allocated for every job (e.g. \"gres/gpu=2\")"; |
+| Replaced | .components.schemas["v0.0.46\_job\_desc\_msg"].properties.tres\_per\_node.description = "Comma-separated list of TRES counts to be allocated for every node (e.g. \"gres/gpu=2\")"; |
+| Replaced | .components.schemas["v0.0.46\_job\_desc\_msg"].properties.tres\_per\_socket.description = "Comma-separated list of TRES counts to be allocated for every socket (e.g. \"gres/gpu=2\")"; |
+| Replaced | .components.schemas["v0.0.46\_job\_desc\_msg"].properties.tres\_per\_task.description = "Comma-separated list of TRES counts to be allocated for every task (e.g. \"cpu=4,gres/gpu=1\")"; |
+| Replaced | .components.schemas["v0.0.46\_job\_info"].properties.cpus\_per\_tres.description = "Comma-separated list of TRES indicating how many CPUs should be allocated for each specified TRES (e.g. \"gres/gpu=4\"; currently only used for gres/gpu)"; |
+| Replaced | .components.schemas["v0.0.46\_job\_info"].properties.memory\_per\_cpu.description = "Minimum memory in mebibytes per allocated CPU (64 bit integer number with flags)"; |
+| Replaced | .components.schemas["v0.0.46\_job\_info"].properties.memory\_per\_node.description = "Minimum memory in mebibytes per allocated node (64 bit integer number with flags)"; |
+| Replaced | .components.schemas["v0.0.46\_job\_info"].properties.memory\_per\_tres.description = "Comma-separated list of TRES indicating how much memory in mebibytes should be allocated for each specified TRES (e.g. \"gres/gpu=1024\"; currently only used for gres/gpu)"; |
+| Replaced | .components.schemas["v0.0.46\_job\_info"].properties.tres\_per\_job.description = "Comma-separated list of TRES counts to be allocated per job (e.g. \"gres/gpu=2\")"; |
+| Replaced | .components.schemas["v0.0.46\_job\_info"].properties.tres\_per\_node.description = "Comma-separated list of TRES counts to be allocated per node (e.g. \"gres/gpu=2\")"; |
+| Replaced | .components.schemas["v0.0.46\_job\_info"].properties.tres\_per\_socket.description = "Comma-separated list of TRES counts to be allocated per socket (e.g. \"gres/gpu=2\")"; |
+| Replaced | .components.schemas["v0.0.46\_job\_info"].properties.tres\_per\_task.description = "Comma-separated list of TRES counts to be allocated per task (e.g. \"cpu=4,gres/gpu=1\")"; |
+| Replaced | .components.schemas["v0.0.46\_node"].properties.alloc\_memory.description = "Total memory in MiB currently allocated for jobs"; |
+| Replaced | .components.schemas["v0.0.46\_node"].properties.free\_mem.description = "Total memory in MiB currently free as reported by the OS (64 bit integer number with flags)"; |
+| Added | .components.schemas["v0.0.46\_node"].properties.parameters = {}; |
+| Added | .components.schemas["v0.0.46\_node"].properties.parameters.$ref = "#/components/schemas/v0.0.46\_csv\_string"; |
+| Added | .components.schemas["v0.0.46\_node"].properties.parameters.description = "Node-specific additions to SlurmdParameters (Parameters in slurm.conf plus slurmd --parameters)"; |
+| Replaced | .components.schemas["v0.0.46\_node"].properties.real\_memory.description = "Total memory in MiB on the node"; |
+| Replaced | .components.schemas["v0.0.46\_node"].properties.specialized\_memory.description = "Combined memory limit, in MiB, for Slurm compute node daemons"; |
+| Replaced | .components.schemas["v0.0.46\_node"].properties.temporary\_disk.description = "Total size in MiB of temporary disk storage in TmpFS"; |
+| Replaced | .components.schemas["v0.0.46\_partition\_info"].properties.defaults.properties.partition\_memory\_per\_cpu.description = "DefMemPerCPU - Default real memory size available per allocated CPU in mebibytes (64 bit integer number with flags)"; |
+| Replaced | .components.schemas["v0.0.46\_partition\_info"].properties.defaults.properties.partition\_memory\_per\_node.description = "DefMemPerNode - Default real memory size available per allocated node in mebibytes (64 bit integer number with flags)"; |
+| Replaced | .components.schemas["v0.0.46\_partition\_info"].properties.maximums.properties.partition\_memory\_per\_cpu.description = "MaxMemPerCPU - Maximum real memory size available per allocated CPU in mebibytes (64 bit integer number with flags)"; |
+| Replaced | .components.schemas["v0.0.46\_partition\_info"].properties.maximums.properties.partition\_memory\_per\_node.description = "MaxMemPerNode - Maximum real memory size available per allocated node in a job allocation in mebibytes (64 bit integer number with flags)"; |
+| Replaced | .components.schemas["v0.0.46\_slurm\_conf"].properties.DefMemPerCPU.description = "Default memory in MiB per allocated CPU (64 bit integer number with flags)"; |
+| Replaced | .components.schemas["v0.0.46\_slurm\_conf"].properties.MaxMemPerCPU.description = "Maximum memory in MiB per allocated CPU (64 bit integer number with flags)"; |
+| Replaced | .info.version = "Slurm-26.11.1"; |
+| Replaced | .info["x-slurm"].release = "26.11.1"; |
+| Replaced | .info["x-slurm"].version.micro = "1"; |
+
+### data\_parser/v0.0.45
+
+#### Modified Fields
+
+|  |  |
+| --- | --- |
+| Replaced | .info.version = "Slurm-26.11.1"; |
+| Replaced | .info["x-slurm"].release = "26.11.1"; |
+| Replaced | .info["x-slurm"].version.micro = "1"; |
+
+### data\_parser/v0.0.44
+
+#### Modified Fields
+
+|  |  |
+| --- | --- |
+| Replaced | .info.version = "Slurm-26.11.1"; |
+| Replaced | .info["x-slurm"].release = "26.11.1"; |
+| Replaced | .info["x-slurm"].version.micro = "1"; |
+
+### data\_parser/v0.0.43
+
+#### Modified Fields
+
+|  |  |
+| --- | --- |
+| Replaced | .info.version = "Slurm-26.11.1"; |
+| Replaced | .info["x-slurm"].release = "26.11.1"; |
+| Replaced | .info["x-slurm"].version.micro = "1"; |
 
 ## Slurm 26.11.0
 

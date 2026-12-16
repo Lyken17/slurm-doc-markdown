@@ -2,8 +2,6 @@
 
 # [Slurm Workload Manager](/)
 
-[SchedMD](https://www.schedmd.com/)
-
 ## Navigation
 
 [Slurm Workload Manager](/)
@@ -471,22 +469,33 @@ the partition and is rejected at submission.
 
 ## Environment Variables
 
-If the topology/tree plugin is used, two environment variables will be set
-to describe that job's network topology. Note that these environment variables
+Two environment variables are set to describe the job's network topology,
+whichever topology plugin is used. Note that these environment variables
 will contain different data for the tasks launched on each node. Use of these
 environment variables is at the discretion of the user.
 
 **SLURM\_TOPOLOGY\_ADDR**:
-The value will be set to the names network switches which may be involved in
-the job's communications from the system's top level switch down to the leaf
-switch and ending with node name. A period is used to separate each hardware
-component name.
+The node's address in the network topology: the names of the components that
+may be involved in the job's communications, ending with the node name and
+separated by periods.
+With topology/tree, these are the network switches from the top level switch
+down to the leaf switch.
+With topology/block, this is the node's base block, for example "b1.node3"
+for node3 in base block b1.
+With topology/ring, this is the ring and the node's position in it, separated
+by a colon, for example "ring1:2.node3".
+With topology/torus3d, this is the torus and the node's x, y and z
+coordinates in it, separated by colons, for example "torus1:0:1:2.node3".
+With other topology plugins, or for a node outside every base block, ring, or
+torus, the value is the node name alone.
+If topology.yaml defines several topologies, the **cluster\_default** one is
+used.
 
 **SLURM\_TOPOLOGY\_ADDR\_PATTERN**:
-This is set only if the system has the topology/tree plugin configured.
-The value will be set component types listed in SLURM\_TOPOLOGY\_ADDR.
-Each component will be identified as either "switch" or "node".
-A period is used to separate each hardware component type.
+The component types listed in SLURM\_TOPOLOGY\_ADDR, separated by periods:
+"switch" for each switch, "block" for the base block, "ring:position" or
+"torus:x:y:z" for the ring position or torus coordinates, and "node" for the
+node. For example, "block.node" with topology/block.
 
 ## Multiple Topologies
 

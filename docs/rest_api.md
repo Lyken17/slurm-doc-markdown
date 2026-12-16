@@ -2,8 +2,6 @@
 
 # [Slurm Workload Manager](/)
 
-[SchedMD](https://www.schedmd.com/)
-
 ## Navigation
 
 [Slurm Workload Manager](/)
@@ -38,7 +36,7 @@ More information: <https://www.schedmd.com/>
 
 Contact Info: <sales@schedmd.com>
 
-Version: Slurm-26.11.0
+Version: Slurm-26.11.1
 
 BasePath:
 
@@ -4868,6 +4866,7 @@ Content-Type: application/json
     "tres_used" : "tres_used",
     "effective_cpus" : 7,
     "instance_type" : "instance_type",
+    "parameters" : [ "parameters", "parameters" ],
     "cert_flags" : [ "TOKEN_SET", "TOKEN_SET" ],
     "res_cores_per_gpu" : 6,
     "boards" : 0,
@@ -5002,6 +5001,7 @@ Content-Type: application/json
     "tres_used" : "tres_used",
     "effective_cpus" : 7,
     "instance_type" : "instance_type",
+    "parameters" : [ "parameters", "parameters" ],
     "cert_flags" : [ "TOKEN_SET", "TOKEN_SET" ],
     "res_cores_per_gpu" : 6,
     "boards" : 0,
@@ -5237,6 +5237,7 @@ Content-Type: application/json
     "tres_used" : "tres_used",
     "effective_cpus" : 7,
     "instance_type" : "instance_type",
+    "parameters" : [ "parameters", "parameters" ],
     "cert_flags" : [ "TOKEN_SET", "TOKEN_SET" ],
     "res_cores_per_gpu" : 6,
     "boards" : 0,
@@ -5371,6 +5372,7 @@ Content-Type: application/json
     "tres_used" : "tres_used",
     "effective_cpus" : 7,
     "instance_type" : "instance_type",
+    "parameters" : [ "parameters", "parameters" ],
     "cert_flags" : [ "TOKEN_SET", "TOKEN_SET" ],
     "res_cores_per_gpu" : 6,
     "boards" : 0,
@@ -21115,7 +21117,7 @@ cpu\_frequency (optional)
 
 cpus\_per\_tres (optional)
 
-[String](#string) Semicolon delimited list of TRES=# values values indicating how many CPUs should be allocated for each specified TRES (currently only used for gres/gpu)
+[String](#string) Comma-separated list of TRES indicating how many CPUs should be allocated for each specified TRES (e.g. "gres/gpu=4"; currently only used for gres/gpu)
 
 crontab (optional)
 
@@ -21211,7 +21213,7 @@ Enum:
 
 memory\_per\_tres (optional)
 
-[String](#string) Semicolon delimited list of TRES=# values indicating how much memory in megabytes should be allocated for each specified TRES (currently only used for gres/gpu)
+[String](#string) Comma-separated list of TRES indicating how much memory in mebibytes should be allocated for each specified TRES (e.g. "gres/gpu=1024"; currently only used for gres/gpu)
 
 memory\_update\_margin (optional)
 
@@ -21353,19 +21355,19 @@ tres\_freq (optional)
 
 tres\_per\_job (optional)
 
-[String](#string) Comma-separated list of TRES=# values to be allocated for every job
+[String](#string) Comma-separated list of TRES counts to be allocated for every job (e.g. "gres/gpu=2")
 
 tres\_per\_node (optional)
 
-[String](#string) Comma-separated list of TRES=# values to be allocated for every node
+[String](#string) Comma-separated list of TRES counts to be allocated for every node (e.g. "gres/gpu=2")
 
 tres\_per\_socket (optional)
 
-[String](#string) Comma-separated list of TRES=# values to be allocated for every socket
+[String](#string) Comma-separated list of TRES counts to be allocated for every socket (e.g. "gres/gpu=2")
 
 tres\_per\_task (optional)
 
-[String](#string) Comma-separated list of TRES=# values to be allocated for every task
+[String](#string) Comma-separated list of TRES counts to be allocated for every task (e.g. "cpu=4,gres/gpu=1")
 
 user\_id (optional)
 
@@ -21661,7 +21663,7 @@ cpu\_frequency\_governor (optional)
 
 cpus\_per\_tres (optional)
 
-[String](#string) Semicolon delimited list of TRES=# values indicating how many CPUs should be allocated for each specified TRES (currently only used for gres/gpu)
+[String](#string) Comma-separated list of TRES indicating how many CPUs should be allocated for each specified TRES (e.g. "gres/gpu=4"; currently only used for gres/gpu)
 
 cron (optional)
 
@@ -21813,7 +21815,7 @@ mcs\_label (optional)
 
 memory\_per\_tres (optional)
 
-[String](#string) Semicolon delimited list of TRES=# values indicating how much memory in megabytes should be allocated for each specified TRES (currently only used for gres/gpu)
+[String](#string) Comma-separated list of TRES indicating how much memory in mebibytes should be allocated for each specified TRES (e.g. "gres/gpu=1024"; currently only used for gres/gpu)
 
 memory\_update\_delay (optional)
 
@@ -22069,19 +22071,19 @@ tres\_freq (optional)
 
 tres\_per\_job (optional)
 
-[String](#string) Comma-separated list of TRES=# values to be allocated per job
+[String](#string) Comma-separated list of TRES counts to be allocated per job (e.g. "gres/gpu=2")
 
 tres\_per\_node (optional)
 
-[String](#string) Comma-separated list of TRES=# values to be allocated per node
+[String](#string) Comma-separated list of TRES counts to be allocated per node (e.g. "gres/gpu=2")
 
 tres\_per\_socket (optional)
 
-[String](#string) Comma-separated list of TRES=# values to be allocated per socket
+[String](#string) Comma-separated list of TRES counts to be allocated per socket (e.g. "gres/gpu=2")
 
 tres\_per\_task (optional)
 
-[String](#string) Comma-separated list of TRES=# values to be allocated per task
+[String](#string) Comma-separated list of TRES counts to be allocated per task (e.g. "cpu=4,gres/gpu=1")
 
 tres\_req\_str (optional)
 
@@ -22491,7 +22493,7 @@ mcs\_label (optional)
 
 specialized\_memory (optional)
 
-[Long](#long) Combined memory limit, in MB, for Slurm compute node daemons format: int64
+[Long](#long) Combined memory limit, in MiB, for Slurm compute node daemons format: int64
 
 name (optional)
 
@@ -22525,6 +22527,10 @@ owner (optional)
 
 [String](#string) User allowed to run jobs on this node (unset if no restriction)
 
+parameters (optional)
+
+[array[String]](#string)
+
 partitions (optional)
 
 [array[String]](#string)
@@ -22535,7 +22541,7 @@ port (optional)
 
 real\_memory (optional)
 
-[Long](#long) Total memory in MB on the node format: int64
+[Long](#long) Total memory in MiB on the node format: int64
 
 res\_cores\_per\_gpu (optional)
 
@@ -22571,7 +22577,7 @@ suspend\_time (optional)
 
 alloc\_memory (optional)
 
-[Long](#long) Total memory in MB currently allocated for jobs format: int64
+[Long](#long) Total memory in MiB currently allocated for jobs format: int64
 
 alloc\_cpus (optional)
 
@@ -22599,7 +22605,7 @@ threads (optional)
 
 temporary\_disk (optional)
 
-[Long](#long) Total size in MB of temporary disk storage in TmpFS format: int64
+[Long](#long) Total size in MiB of temporary disk storage in TmpFS format: int64
 
 weight (optional)
 

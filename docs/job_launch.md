@@ -2,8 +2,6 @@
 
 # [Slurm Workload Manager](/)
 
-[SchedMD](https://www.schedmd.com/)
-
 ## Navigation
 
 [Slurm Workload Manager](/)

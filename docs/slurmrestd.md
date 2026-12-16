@@ -2,8 +2,6 @@
 
 # [Slurm Workload Manager](/)
 
-[SchedMD](https://www.schedmd.com/)
-
 ## Navigation
 
 [Slurm Workload Manager](/)
@@ -120,17 +118,25 @@ compiled into slurmrestd.
 
     : **SIGPIPE** : This signal is explicitly ignored. : **SIGPROF** : Logs connection manager state when debug level is at least info.
 
-## HTTP probe endpoints
+## HTTP server
 
-In addition to the REST API, **slurmrestd** answers the following probe
-endpoints on every listening socket.
+In addition to the REST API, **slurmrestd** will accept incoming HTTP/1.1
+compliant requests to any listening socket.
+These are handled by the daemon itself, in contrast to the REST API endpoints
+that are forwarded on to other daemons for processing.
+One field in **[slurm.conf](slurm.conf.md)**(5) will affect this functionality:
+**SlurmrestdHttpAuthParameters** controls how authentication on incoming
+requests is handled.
+Requests may be wrapped in TLS encryption regardless of the configured
+**TLSType**.
+Available endpoints are:
 
 **GET /healthz**
 :   Test if **slurmrestd** loaded successfully.
     Returns HTTP 200 with a body of **HEALTHY** on success.
     Returns HTTP 500 with an empty body on failure.
 
-    : **GET /livez** : Test if **slurmrestd** loaded successfully. Returns HTTP 200 with a body of **LIVE** on success. Returns HTTP 500 with an empty body on failure. : **GET /readyz**[**?verbose**] : Test if **slurmrestd** is ready to accept incoming requests. Adding the **verbose** query parameter will result in a verbose output of each probe in the response. Returns HTTP 200 on success with a body of **READY**, or with the probe detail instead if **verbose** produced any. Returns HTTP 500 on failure, with the probe detail as the body if **verbose** produced any and an empty body otherwise. A verbose request requires authentication as root or **SlurmUser**; otherwise HTTP 401 or 403 is returned.
+    : **GET /livez** : Test if **slurmrestd** loaded successfully. Returns HTTP 200 with a body of **LIVE** on success. Returns HTTP 500 with an empty body on failure. : **GET /readyz**[**?verbose**] : Test if **slurmrestd** is ready to accept incoming requests. The optional **verbose** query parameter will result in a verbose output intended for development use (requires authentication). The verbose schema is subject to change at any time and is not documented. Returns HTTP 200 on success with a body of **READY**, or with the probe detail instead if **verbose** produced any. Returns HTTP 500 on failure, with the probe detail as the body if **verbose** produced any and an empty body otherwise. A verbose request requires authentication as root or **SlurmUser**; otherwise HTTP 401 or 403 is returned.
 
 ## NOTES
 
@@ -201,10 +207,10 @@ details.
 
 ## Index
 
-[NAME](#lbAB): [SYNOPSIS](#lbAC): [DESCRIPTION](#lbAD): [OPTIONS](#lbAE): [TLS](#lbAF): [ENVIRONMENT VARIABLES](#lbAG): [SIGNALS](#lbAH): [HTTP probe endpoints](#lbAI): [NOTES](#lbAJ): [EXAMPLES](#lbAK): [COPYING](#lbAL): [SEE ALSO](#lbAM)
+[NAME](#lbAB): [SYNOPSIS](#lbAC): [DESCRIPTION](#lbAD): [OPTIONS](#lbAE): [TLS](#lbAF): [ENVIRONMENT VARIABLES](#lbAG): [SIGNALS](#lbAH): [HTTP server](#lbAI): [NOTES](#lbAJ): [EXAMPLES](#lbAK): [COPYING](#lbAL): [SEE ALSO](#lbAM)
 
 ---
 
 This document was created by
 *man2html* using the manual pages.  
-Time: 20:23:17 GMT, November 24, 2026
+Time: 21:01:10 GMT, December 15, 2026

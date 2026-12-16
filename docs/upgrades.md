@@ -2,8 +2,6 @@
 
 # [Slurm Workload Manager](/)
 
-[SchedMD](https://www.schedmd.com/)
-
 ## Navigation
 
 [Slurm Workload Manager](/)
@@ -517,6 +515,12 @@ the step manager when it is enabled
 ([SlurmctldParameters=enable\_stepmgr](slurm.conf.md#OPT_enable_stepmgr)
 or `--stepmgr`). In older versions, heterogeneous jobs always had
 their steps managed by slurmctld, regardless of this setting.
+
+This does not apply when
+[SwitchType](slurm.conf.md#OPT_SwitchType) is
+*switch/hpe\_slingshot*. Steps of heterogeneous jobs are always managed by
+slurmctld on those systems, so the version requirements below do not apply to
+them.
 
 Steps of heterogeneous jobs managed by the step manager can only be
 launched when both the slurmd on the compute nodes and the `srun`

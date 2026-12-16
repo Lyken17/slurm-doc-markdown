@@ -2,8 +2,6 @@
 
 # [Slurm Workload Manager](/)
 
-[SchedMD](https://www.schedmd.com/)
-
 ## Navigation
 
 [Slurm Workload Manager](/)
@@ -1609,6 +1607,12 @@ Limitations:
 * Coherent platforms where GPU memory is exposed to the operating system
   as NUMA memory nodes are not reported by the dmem controller, as their
   GPU memory is managed as system memory, so this mechanism does not apply.
+* Vendor tools are not aware of the allocation: utilities such as
+  `nvidia-smi` or
+  `amd-smi` report what the device driver
+  exposes, which is the whole GPU. Run inside a job or step, they show the
+  total memory of the GPU and the processes of every job sharing it, not
+  the cgroup dmem limit or the usage of that job or step.
 
 Example of a node with one 16 GB GPU split into 16 shards:
 

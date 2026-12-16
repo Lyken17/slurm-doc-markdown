@@ -2,8 +2,6 @@
 
 # [Slurm Workload Manager](/)
 
-[SchedMD](https://www.schedmd.com/)
-
 ## Navigation
 
 [Slurm Workload Manager](/)
@@ -450,15 +448,18 @@ to all of the programs.
   Number of tasks per node. Available in SrunProlog, TaskProlog, SrunEpilog
   and TaskEpilog.
 * **SLURM\_TOPOLOGY\_ADDR**
-  Set to the names of network switches or nodes that may be involved in the
-  job's communications. Starts with the top level switch down to the node name.
-  A period is used to separate each hardware component name. Available in
-  SrunProlog, TaskProlog, SrunEpilog and TaskEpilog.
+  Set to the node's address in the network topology: the names of the
+  components that may be involved in the job's communications, such as network
+  switches or a base block, ending with the node name and separated by periods.
+  See the [Topology Guide](topology.md#env_vars) for the format used
+  by each topology plugin. Available in SrunProlog, TaskProlog, SrunEpilog and
+  TaskEpilog.
 * **SLURM\_TOPOLOGY\_ADDR\_PATTERN**
-  Set to the network component types that corresponds with the list of names
-  from **SLURM\_TOPOLOGY\_ADDR**. Each component will be identified as either
-  switch or node. A period is used to separate each component
-  type. Available in SrunProlog, TaskProlog, SrunEpilog and TaskEpilog.
+  Set to the component types that correspond with the list of names from
+  **SLURM\_TOPOLOGY\_ADDR**, such as switch, block, ring,
+  torus or node, separated by periods. See the
+  [Topology Guide](topology.md#env_vars) for the exact format.
+  Available in SrunProlog, TaskProlog, SrunEpilog and TaskEpilog.
 * **SLURM\_WCKEY**
   User name of the job's wckey (if any).
   Available in PrologSlurmctld and EpilogSlurmctld only.

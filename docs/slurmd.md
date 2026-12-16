@@ -2,8 +2,6 @@
 
 # [Slurm Workload Manager](/)
 
-[SchedMD](https://www.schedmd.com/)
-
 ## Navigation
 
 [Slurm Workload Manager](/)
@@ -72,19 +70,20 @@ compiled into slurmd.
 
 ## HTTP server
 
-Unless disabled via *CommunicationParameters=disable\_http* in
-**slurm.conf**, **slurmd** will accept incoming HTTP/1.1 compliant
-requests to any socket listening as configured by **SlurmdPort** in
-**slurm.conf**.
-HTTP authentication is configured with **SlurmdHttpAuthParameters** in
-**slurm.conf**.
-TLS wrapping optionally supported without requiring **TLSType** in
-**slurm.conf**. The following endpoints are currently supported:
+By default, **slurmd** accepts incoming HTTP/1.1 compliant requests
+to any listening socket.
+Various fields in **[slurm.conf](slurm.conf.md)**(5) affect this functionality:
+**SlurmdPort** controls the listening sockets,
+**SlurmdHttpAuthParameters** controls HTTP authentication support, and
+**CommunicationParameters=disable\_http** disables this functionality.
+Requests may be wrapped in TLS encryption regardless of the configured
+**TLSType**.
+Available endpoints are:
 
 **GET /**
 :   Get list of endpoints.
 
-    : **GET /healthz** : Test if **slurmd** loaded successfully. Returns HTTP 200 with a body of **HEALTHY** on success. Returns HTTP 500 with an empty body on failure. : **GET /livez** : Test if **slurmd** loaded successfully. Returns HTTP 200 with a body of **LIVE** on success. Returns HTTP 500 with an empty body on failure. : **GET /readyz**[**?verbose**] : Test if **slurmd** is ready to accept incoming RPCs. Adding the **verbose** query parameter will result in a verbose output of each probe in the response. Returns HTTP 200 on success with a body of **READY**, or with the probe detail instead if **verbose** produced any. Returns HTTP 500 on failure, with the probe detail as the body if **verbose** produced any and an empty body otherwise. A verbose request requires authentication as root or **SlurmUser**, which is only possible when **SlurmdHttpAuthParameters** is set. Returns HTTP 401 for a missing or invalid credential, and HTTP 403 for any other authenticated user.
+    : **GET /healthz** : Test if **slurmd** loaded successfully. Returns HTTP 200 with a body of **HEALTHY** on success. Returns HTTP 500 with an empty body on failure. : **GET /livez** : Test if **slurmd** loaded successfully. Returns HTTP 200 with a body of **LIVE** on success. Returns HTTP 500 with an empty body on failure. : **GET /readyz**[**?verbose**] : Test if **slurmd** is ready to accept incoming RPCs. The optional **verbose** query parameter will result in a verbose output intended for development use. The verbose schema is subject to change at any time and is not documented. Returns HTTP 200 on success with a body of **READY**, or with the probe detail instead if **verbose** produced any. Returns HTTP 500 on failure, with the probe detail as the body if **verbose** produced any and an empty body otherwise. A verbose request requires authentication as root or **SlurmUser**, which is only possible when **SlurmdHttpAuthParameters** is set. Returns HTTP 401 for a missing or invalid credential, and HTTP 403 for any other authenticated user.
 
 ## SIGNALS
 
@@ -161,4 +160,4 @@ details.
 
 This document was created by
 *man2html* using the manual pages.  
-Time: 20:23:17 GMT, November 24, 2026
+Time: 21:01:10 GMT, December 15, 2026

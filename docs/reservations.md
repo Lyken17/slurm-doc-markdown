@@ -2,8 +2,6 @@
 
 # [Slurm Workload Manager](/)
 
-[SchedMD](https://www.schedmd.com/)
-
 ## Navigation
 
 [Slurm Workload Manager](/)
@@ -33,314 +31,295 @@ Version 26.11
 # Advanced Resource Reservation Guide
 
 Slurm has the ability to reserve resources for jobs
-being executed by select users and/or QOS and/or partitions and/or select
-accounts.
-A resource reservation identifies the resources in that reservation
-and a time period during which the reservation is available.
-The resources which can be reserved include cores, nodes, licenses and/or
-burst buffers.
-A reservation that contains nodes or cores is associated with one partition,
-and can't span resources over multiple partitions.
-The only exception from this is when
-the reservation is created with explicitly requested nodes.
-Note that resource reservations are not compatible with Slurm's
-gang scheduler plugin since the termination time of running jobs
-cannot be accurately predicted.
+being executed by select users, QOS levels, partitions, and/or accounts.
 
-Note that reserved burst buffers and licenses are treated somewhat
-differently than reserved cores or nodes.
-When cores or nodes are reserved, then jobs using that reservation can use only
-those resources (this behavior can be change using FLEX flag) and no other jobs can use those resources.
-Reserved burst buffers and licenses can only be used by jobs associated with
-that reservation, but licenses not explicitly reserved are available to any job.
-This eliminates the need to explicitly put licenses into every advanced
-reservation created.
+## Contents
 
-Reservations can be created, updated, or destroyed only by user root
-or the configured *SlurmUser* using the *scontrol* command.
-The *scontrol* and *sview* commands can be used
-to view reservations. Additionally, root and the configured *SlurmUser*
-have access to all reservations, even if they would normally not have access.
-The man pages for the various commands contain details.
+* [Overview](#overview)
+* [Access to Reserved Resources](#resource_access)
+* [Reservation Management](#management)
+  + [Reservation Creation](#creation)
+  + [Reservation Use](#use)
+  + [Reservation Modification](#modification)
+  + [Reservation Deletion](#deletion)
+* [Reservation Access Control](#access_control)
+* [Special Reservation Flags](#special_types)
+  + [OVERLAP](#overlap)
+  + [MAINT](#maint)
+  + [Recurring](#recurring)
+  + [TIME\_FLOAT](#time_float)
+  + [ANY\_NODES / LICENSE\_ONLY](#any_nodes)
+  + [REPLACE](#replace)
+  + [FLEX](#flex)
+  + [MAGNETIC](#magnetic)
+  + [PURGE\_COMP](#purge)
+* [Reservation Accounting](#account)
+* [Prolog and Epilog](#pro_epi)
+* [Limitations](#limitations)
 
-## Reservation Creation
+## Overview
 
-One common mode of operation for a reservation would be to reserve
-an entire computer at a particular time for a system down time.
-The example below shows the creation of a full-system reservation
-at 16:00 hours on 6 February and lasting for 120 minutes.
-The "maint" flag is used to identify the reservation for accounting
-purposes as system maintenance.
-The "ignore\_jobs" flag is used to indicate that we can ignore currently
-running jobs when creating this reservation.
-By default, only resources which are not expected to have a running job
-at the start time can be reserved (the time limit of all running
-jobs will have been reached).
-In this case we can manually cancel the running jobs as needed
-to perform system maintenance.
-As the reservation time approaches,
-only jobs that can complete by the reservation time will be initiated.
+An advanced resource reservation identifies the resources in that reservation,
+a time period during which the reservation is in place, and access controls
+identifying the jobs that can access the reserved resources. The resources which
+can be reserved include nodes, cores, GRES, licenses, and burst buffers.
+A reservation that contains nodes, cores, or GRES is associated with one
+partition, and cannot span resources over multiple partitions. The only
+exception is when the reservation is created on specific nodes.
 
-```
-$ scontrol create reservation starttime=2009-02-06T16:00:00 \
-   duration=120 user=root flags=maint,ignore_jobs nodes=ALL
-Reservation created: root_3
+Reservations can be created, updated, or deleted using the **scontrol**
+command. By default, these operations are only available to
+[privileged users](scontrol.md#SECTION_AUTHORIZATION). (See the
+[scontrol man page](scontrol.md#SECTION_RESERVATIONS---SPECIFICATIONS-FOR-CREATE-AND-UPDATE-COMMANDS) for a full list of fields relating to reservations.)
+The **scontrol** and **sview** commands can be used to view reservations.
+Additionally, root and the configured **SlurmUser** have access to all
+reservations, even if they would normally not have access.
+Other privileged users can modify reservations to give themselves access.
 
-$ scontrol show reservation
-ReservationName=root_3 StartTime=2009-02-06T16:00:00
-   EndTime=2009-02-06T18:00:00 Duration=120
-   Nodes=ALL NodeCnt=20
-   Features=(null) PartitionName=(null)
-   Flags=MAINT,SPEC_NODES,IGNORE_JOBS Licenses=(null)
-   BurstBuffers=(null)
-   Users=root Accounts=(null)
-```
+## Access to Reserved Resources
 
-A variation of this would be to configure licenses to represent system
-resources, such as a global file system.
-The system resource may not require an actual license for use, but
-Slurm licenses can be used to prevent jobs needing the resource from being
-started when that resource is unavailable.
-One could create a reservation for all of those licenses in order to perform
-maintenance on that resource.
-In the example below, we create a reservation for 1000 licenses with the name
-of "lustre".
-If there are a total of 1000 lustre licenses configured in this cluster,
-this reservation will prevent any job specifying the need for a lustre
-license from being scheduled on this cluster during this reservation.
+Creating a reservation prevents any jobs from using the reserved resources
+unless they run within the reservation (see [Reservation Use](#use)
+and [Access Control](#access_control) sections). Jobs inside the
+reservation will be able to use any of the reservation's reserved resources plus
+licenses and burst buffers that are not in any reservation.
+(If the [FLEX](#flex) flag is set, they may also use unreserved
+resources of all other types.) This special handling eliminates the need to
+explicitly put licenses or burst buffers into every reservation created.
+Note that if multiple reservations exist in the system, then jobs inside one
+reservation will be outside all other reservations.
+
+|  |  |  |
+| --- | --- | --- |
+|  | **Nodes, node-specific resources** | **Licenses, burst buffers** |
+| Jobs inside reservation | only reserved resources | reserved + unreserved resources |
+| Jobs outside reservation | no reserved resources | no reserved resources |
+
+## Reservation Management
+
+### Reservation Creation
+
+A simple example of reservation creation could be reserving two nodes for a
+specific user. This could be given with a count of nodes to reserve, or by a
+list of specific nodes to reserve:
 
 ```
-$ scontrol create reservation starttime=2009-04-06T16:00:00 \
-   duration=120 user=root flags=license_only \
-   licenses=lustre:1000
-Reservation created: root_4
+# Create a two node reservation for user alan
+$ scontrol create reservation \
+   StartTime=now Duration=60 \
+   User=alan NodeCnt=2
+Reservation created: alan_1
 
-$ scontrol show reservation
-ReservationName=root_4 StartTime=2009-04-06T16:00:00
-   EndTime=2009-04-06T18:00:00 Duration=120
-   Nodes= NodeCnt=0
-   Features=(null) PartitionName=(null)
-   Flags=LICENSE_ONLY Licenses=lustre*1000
-   BurstBuffers=(null)
-   Users=root Accounts=(null)
+# Create a two node reservation for user brenda on two specific nodes
+$ scontrol create reservation \
+   StartTime=now Duration=60 \
+   User=brenda Nodes=n8,n9
+Reservation created: brenda_2
 ```
 
-Another mode of operation would be to reserve specific nodes
-for an indefinite period in order to study problems on those
-nodes. This could also be accomplished using a Slurm partition
-specifically for this purpose, but that would fail to capture
-the maintenance nature of their use.
+Note that the message confirming that the reservation is created includes
+the name used for the reservation. A name may be provided in the
+**ReservationName** field, otherwise a unique name will be created
+automatically based on the provided parameters and a numeric suffix.
 
-```
-$ scontrol create reservation user=root starttime=now \
-   duration=infinite flags=maint nodes=sun000
-Reservation created: root_5
+Specific nodes to be associated with the reservation are identified
+immediately after creation of the reservation. This permits users to stage files
+to the nodes in preparation for use during the reservation. The reservation
+creation request can also identify the partition from which to select the nodes
+or certain features that every selected node must have.
 
-$ scontrol show res
-ReservationName=root_5 StartTime=2009-02-04T16:22:57
-   EndTime=2009-02-04T16:21:57 Duration=4294967295
-   Nodes=sun000 NodeCnt=1
-   Features=(null) PartitionName=(null)
-   Flags=MAINT,SPEC_NODES Licenses=(null)
-   BurstBuffers=(null)
-   Users=root Accounts=(null)
-```
-
-Our next example is to reserve ten nodes in the default
-Slurm partition starting at noon and with a duration of 60
-minutes occurring daily. The reservation will be available
-only to users *alan* and *brenda*.
-
-```
-$ scontrol create reservation user=alan,brenda \
-   starttime=noon duration=60 flags=daily nodecnt=10
-Reservation created: alan_6
-
-$ scontrol show res
-ReservationName=alan_6 StartTime=2009-02-05T12:00:00
-   EndTime=2009-02-05T13:00:00 Duration=60
-   Nodes=sun[000-003,007,010-013,017] NodeCnt=10
-   Features=(null) PartitionName=pdebug
-   Flags=DAILY Licenses=(null) BurstBuffers=(null)
-   Users=alan,brenda Accounts=(null)
-```
-
-Our next example is to reserve 100GB of burst buffer space
-starting at noon today and with a duration of 60 minutes.
-The reservation will be available only to users *alan* and *brenda*.
-
-```
-$ scontrol create reservation user=alan,brenda \
-   starttime=noon duration=60 flags=any_nodes burstbuffer=100GB
-Reservation created: alan_7
-
-$ scontrol show res
-ReservationName=alan_7 StartTime=2009-02-05T12:00:00
-   EndTime=2009-02-05T13:00:00 Duration=60
-   Nodes= NodeCnt=0
-   Features=(null) PartitionName=(null)
-   Flags=ANY_NODES Licenses=(null) BurstBuffer=100GB
-   Users=alan,brenda Accounts=(null)
-```
-
-Note that specific nodes to be associated with the reservation are
-identified immediately after creation of the reservation. This permits
-users to stage files to the nodes in preparation for use during the
-reservation. Note that the reservation creation request can also
-identify the partition from which to select the nodes or \_one\_
-feature that every selected node must contain.
-
-On a smaller system, one might want to reserve cores rather than
-whole nodes.
-This capability permits the administrator to identify the core count to be
-reserved on each node as shown in the examples below.  
-**NOTE**: Core reservations are not available when the system is configured
-to use the select/linear plugin.
+On a smaller system, one might want to reserve cores or GRES (not available
+with the **select/linear** plugin). This reserves only part of the involved
+nodes, allowing those nodes' unreserved resources to be used by other jobs.
+If GRES are specified, it will also reserve at least one core on each involved
+node. Refer to the [TRES](scontrol.md#OPT_TRES) option
+documentation for details on reserving GRES.
 
 ```
 # Create a two core reservation for user alan
-$ scontrol create reservation StartTime=now Duration=60 \
-  NodeCnt=1 CoreCnt=2 User=alan
+$ scontrol create reservationname=alan_2core \
+   StartTime=now Duration=60 \
+   User=alan NodeCnt=1 CoreCnt=2
+Reservation created: alan_2core
 
-# Create a reservation for user brenda with four cores total
-# across nodes tux8 and tux9
-$ scontrol create reservation StartTime=now Duration=60 \
-  Nodes=tux8,tux9 CoreCnt=4 User=brenda
+# Create a reservation of one GPU on node tux8 for user alan
+$ scontrol create reservationname=brenda_1gpu \
+   StartTime=now Duration=60 \
+   Nodes=tux8 TRES=gres/gpu=1 User=brenda
 ```
 
-Reservations can not only be created for the use of specific accounts and/or
-QOS and/or partitions and/or users, but specific accounts and/or QOS and/or
-partitions and/or users can be prevented from using them.
-In the following example, a reservation is created for account *foo*, but
-user *alan* is prevented from using the reservation even when using the
-account *foo*.
+In addition to *allowing* access to specific entities, reservations
+may also *deny* access using those same entity types (accounts, QOS levels,
+partitions, and/or users). In the following example, a reservation is created
+for account *foo*, but user *alan* is prevented from using the
+reservation even when using the account *foo*.
 
 ```
-$ scontrol create reservation account=foo \
-   user=-alan partition=pdebug \
-   starttime=noon duration=60 nodecnt=10
-Reservation created: alan_9
+$ scontrol create reservationname=foo_no_alan \
+   starttime=noon duration=60 \
+   account=foo user=-alan partition=pdebug nodecnt=10
+Reservation created: foo_no_alan
 
 $ scontrol show res
-ReservationName=alan_9 StartTime=2011-12-05T13:00:00
-   EndTime=2011-12-05T14:00:00 Duration=60
-   Nodes=sun[000-003,007,010-013,017] NodeCnt=10
-   Features=(null) PartitionName=pdebug
-   Flags= Licenses=(null) BurstBuffers=(null)
-   Users=-alan Accounts=foo
+ReservationName=foo_no_alan StartTime=2026-09-12T12:00:00 EndTime=2026-09-12T13:00:00 Duration=01:00:00
+   Nodes=n[1-10] NodeCnt=10 CoreCnt=120 Features=(null) PartitionName=pdebug Flags=
+   TRES=cpu=240
+   AllowedPartitions=(null) QOS=(null)
+   Users=-alan Groups=(null) Accounts=foo Licenses=(null) State=INACTIVE BurstBuffer=(null)
+   MaxStartDelay=(null)
 ```
 
 When creating a reservation, you can request that Slurm include all the
 nodes in a partition by specifying the **PartitionName** option.
 If you only want a certain number of nodes or CPUs from that partition
-you can combine **PartitionName** with the **CoreCnt**, **NodeCnt**
-or **TRES** options to specify how many of a resource you want.
-In the following example, a reservation is created in the 'gpu' partition
-that uses the **TRES** option to limit the reservation to 24 processors,
-divided among 4 nodes.
+you can combine **PartitionName** with the **CoreCnt**, **NodeCnt**,
+**TRES**, or **TRESPerNode** options to specify how many of a resource
+you want. In the following example, a reservation is created in the 'gpu'
+partition that uses the **TRESPerNode** option to reserve 6 processors on
+each of 4 nodes (24 processors in total).
 
 ```
-$ scontrol create reservationname=test start=now duration=1 \
-   user=user1 partition=gpu tres=cpu=24,node=4
-Reservation created: test
+$ scontrol create reservationname=partition_test \
+   start=now duration=10 \
+   user=user1 partition=gpu trespernode=cpu=6 nodecnt=4
+Reservation created: partition_test
 
 $ scontrol show res
-ReservationName=test StartTime=2020-08-28T11:07:09
-   EndTime=2020-08-28T11:08:09 Duration=00:01:00
-   Nodes=node[01-04] NodeCnt=4 CoreCnt=24
-   Features=(null) PartitionName=gpu
-     NodeName=node01 CoreIDs=0-5
-     NodeName=node02 CoreIDs=0-5
-     NodeName=node03 CoreIDs=0-5
-     NodeName=node04 CoreIDs=0-5
+ReservationName=partition_test StartTime=2026-09-11T13:20:00 EndTime=2026-09-11T13:30:00 Duration=00:10:00
+   Nodes=g[1-4] NodeCnt=4 CoreCnt=24 Features=(null) PartitionName=gpu Flags=
+     NodeName=g1 CoreIDs=0-5
+     NodeName=g2 CoreIDs=0-5
+     NodeName=g3 CoreIDs=0-5
+     NodeName=g4 CoreIDs=0-5
    TRES=cpu=24
-   Users=user1 Accounts=(null) Licenses=(null)
-   State=ACTIVE BurstBuffer=(null)
+   AllowedPartitions=(null) QOS=(null)
+   Users=user1 Groups=(null) Accounts=(null) Licenses=(null) State=ACTIVE BurstBuffer=(null)
    MaxStartDelay=(null)
 ```
 
-Prior to version 25.05, if a reservation used user- or group-based access
-controls and slurmctld ever failed to validate the user(s) or group(s), it would
-delete the reservation. With the release of 25.05 this behavior was changed to
-leave the reservation in place and wait for the users/groups to be able to be
-validated again, making reservations resilient to temporary validation outages.
+### Reservation Use
 
-## Reservation Use
-
-The reservation create response includes the reservation's name.
-This name is automatically generated by Slurm based upon the first
-user or account name and a numeric suffix. In order to use the
-reservation, the job submit request must explicitly specify that
-reservation name. The job must be contained completely within the
-named reservation. The job will be canceled after the reservation
-reaches its EndTime. If letting the job continue execution after
-the reservation EndTime, a configuration option *ResvOverRun*
-in slurm.conf can be set to control how long the job can continue execution.
+When a reservation is created, Slurm responds with its name, whether
+specified in the command or automatically generated by Slurm. In order to use
+the reservation, the job submit request must explicitly specify that
+reservation name (or the reservation must be [magnetic](#magnetic)).
+The job must be contained completely within the named reservation; it cannot use
+any resources outside of the reservation (except licenses and burst buffers).
+The job will be canceled after the reservation reaches its EndTime, unless
+the [FLEX](#flex) flag is set on the reservation or
+[ResvOverRun](slurm.conf.md#OPT_ResvOverRun) is set in slurm.conf.
 
 ```
-$ sbatch --reservation=alan_6 -N4 my.script
+$ sbatch --reservation=foo_no_alan -N4 my.script
 sbatch: Submitted batch job 65540
 ```
 
 Note that use of a reservation does not alter a job's priority, but it
-does act as an enhancement to the job's priority.
+does give it preferential treatment outside of its priority.
 Any job with a reservation is considered for scheduling to resources
-before any other job in the same Slurm partition (queue) not associated
-with a reservation.
+before any other job in the same partition not associated with a reservation.
 
-## Reservation Modification
+### Reservation Modification
 
-Reservations can be modified by user root as desired.
-For example their duration could be altered or the users
-granted access changed as shown below:
+Reservations can be modified by privileged users. For example, their duration
+could be altered or the users granted access changed as shown below:
 
 ```
-$ scontrol update ReservationName=root_3 \
+$ scontrol update ReservationName=partition_test \
    duration=150 users=admin
 Reservation updated.
 
-bash-3.00$ scontrol show ReservationName=root_3
-ReservationName=root_3 StartTime=2009-02-06T16:00:00
-   EndTime=2009-02-06T18:30:00 Duration=150
-   Nodes=ALL NodeCnt=20 Features=(null)
-   PartitionName=(null) Flags=MAINT,SPEC_NODES
-   Licenses=(null) BurstBuffers=(null)
-   Users=admin Accounts=(null)
+$ scontrol show ReservationName=partition_test
+ReservationName=partition_test StartTime=2026-09-11T13:20:00 EndTime=2026-09-11T15:50:00 Duration=02:30:00
+   Nodes=g[1-4] NodeCnt=4 CoreCnt=24 Features=(null) PartitionName=gpu Flags=
+     NodeName=g1 CoreIDs=0-5
+     NodeName=g2 CoreIDs=0-5
+     NodeName=g3 CoreIDs=0-5
+     NodeName=g4 CoreIDs=0-5
+   TRES=cpu=24
+   AllowedPartitions=(null) QOS=(null)
+   Users=admin Groups=(null) Accounts=(null) Licenses=(null) State=ACTIVE BurstBuffer=(null)
+   MaxStartDelay=(null)
 ```
 
-## Reservation Deletion
+### Reservation Deletion
 
 Reservations are automatically purged after their end time.
 They may also be manually deleted as shown below.
-Note that a reservation can not be deleted while there are
+Note that a reservation cannot be deleted while there are
 jobs running in it.
 
 ```
-$ scontrol delete ReservationName=alan_6
+$ scontrol delete ReservationName=foo_no_alan
 ```
 
-**NOTE**: By default, when a reservation ends the reservation request will be
-removed from any pending jobs submitted to the reservation and will be put into
-a held state. Use the NO\_HOLD\_JOBS\_AFTER\_END reservation flag to let jobs run
-outside of the reservation after the reservation is gone.
+By default, only privileged users can delete reservations. This can be
+expanded to include any user that is able to run in a reservation, using
+either of the following options. Note that the **QOS** and
+**AllowedPartitions** fields are not considered when determining who
+may delete a reservation.
 
-## Overlapping Reservations
+* Reservation-specific **USER\_DELETE** flag
+* Global **SlurmctldParameters=user\_resv\_delete** option
+
+**NOTE**: By default, when a reservation ends, any pending jobs requesting
+the reservation will have their reservation request removed and will be put
+into a held state. If the jobs are then released, they will run outside of the
+reservation. Use the **NO\_HOLD\_JOBS\_AFTER\_END** reservation flag to let jobs
+run outside of the reservation automatically after the reservation is gone.
+
+## Reservation Access Control
+
+When a new reservation is created, it must include at least one access
+control field with valid entity name(s):
+
+* **Accounts**
+* **AllowedPartitions** (25.11+)
+* **QOS** (25.11+)
+* **Users** OR **Groups**
+
+Note that **Users** and **Groups** are mutually exclusive; if one is
+utilized, the other must be unset. An existing reservation cannot be modified
+to change between these two fields in a single command. It is usually simplest
+to create a new reservation if this is needed.
+
+If multiple access control fields are specified, a job must be approved by
+all of them to use the reservation. Most access control fields support
+explicitly denying specific names from accessing the reservation. All access
+control fields support adding or removing names from the list, though the exact
+functionality varies. Refer to the relevant
+[scontrol documentation](scontrol.md#SECTION_RESERVATIONS---SPECIFICATIONS-FOR-CREATE-AND-UPDATE-COMMANDS) for field-specific details.
+
+Prior to version 25.05, if a reservation used user- or group-based access
+controls and **slurmctld** ever failed to validate the user(s) or group(s),
+it would delete the reservation. With the release of 25.05 this behavior was
+changed to leave the reservation in place and wait for the users/groups to be
+able to be validated again, making reservations resilient to temporary
+validation outages.
+
+## Special Reservation Flags
+
+A partial list of some commonly used flags is provided in this section.
+Refer to the [scontrol man page](scontrol.md#OPT_Flags) for an
+exhaustive list of available flags.
+
+### OVERLAP
 
 By default, reservations must not overlap. They must either include different
 nodes or operate at different times. If specific nodes are not provided when a
 reservation is created, Slurm will automatically select nodes to avoid overlap
 and ensure that the selected nodes are available when the reservation begins.
+This behavior can be changed by adding the **OVERLAP** flag to a reservation.
+This might be used to ensure availability of resources for a specific user
+within a group having a reservation.
 
-This behavior can be changed by adding the **OVERLAP** flag to a
-reservation. This might be used to ensure availability of resources for a
-specific user within a group having a reservation. For example, users *alan*
-and *brenda* having a 10 node reservation for 60 minutes, we might want to
-reserve 4 nodes of that for *brenda* during the first 30 minutes of the
-time period. In this case, the creation of one overlapping reservation (for a
-total of two reservations) allows for simpler setup and usage of these
-reservations. Without this flag, it would be necessary to create three separate
-reservations, and the users would need to select between two different
-reservation names during the final 30 minutes:
+For example, if users *alan* and *brenda* have a 10 node
+reservation for 60 minutes, we might want to reserve 4 of those nodes for
+*brenda* during the first 30 minutes of the time period. In this case, the
+creation of one overlapping reservation (for a total of two reservations) allows
+for simpler setup and usage of these reservations. Without this flag, it would
+be necessary to create three separate reservations, and the users would need to
+select between two different reservation names during the final 30 minutes:
 
 1. A six node reservation for both *alan* and *brenda* that lasts the
    full 60 minutes
@@ -355,14 +334,16 @@ from it by a subsequent reservation also having the **OVERLAP** flag, so more
 overlapping reservations will just allow the same resources to be accessed with
 different reservation names.
 
-## Maintenance Reservations
+### MAINT
 
 For ease of system maintenance, you can create a reservation with the
-**MAINT** flag that overlaps existing reservations. This is equivalent to the
+**MAINT** flag that overlaps existing reservations. This is similar to the
 **OVERLAP** flag but with the following distinctions:
 
 * Reserved nodes will be shown in **maint** state
 * Reserved nodes will not be available as replacements in other reservations
+* Reserved nodes will only be available to jobs running in a maintenance
+  reservation (not in a normal overlapping reservation)
 * Cluster usage reports will show this time as **PlannedDown**
 
 For example, users *alan* and *brenda* might have a reservation
@@ -371,7 +352,50 @@ for all nodes starting at 12:30PM, the only jobs they may start in their
 reservation would have to be completed by 12:30PM, when the maintenance
 reservation begins.
 
-## Recurring Reservations
+By default, only resources which are not expected to have a running job
+at the reservation's start time can be reserved (the time limit of all running
+jobs will have been reached). This can be impractical when reserving many nodes
+for maintenance, so **IGNORE\_JOBS** is commonly used in this situation.
+This requires the administrators to manually cancel or requeue the running jobs
+as needed to perform system maintenance. After the reservation is created, only
+jobs that can complete before the reservation's start time will be started.
+
+```
+$ scontrol create reservationname=maint_all \
+   starttime=2026-09-16T16:00:00 duration=120 \
+   user=root flags=maint,ignore_jobs nodes=ALL
+Reservation created: maint_all
+
+$ scontrol show reservation
+ReservationName=maint_all StartTime=2026-09-16T16:00:00 EndTime=2026-09-16T18:00:00 Duration=02:00:00
+   Nodes=g[1-5],n[1-20],vm1 NodeCnt=26 CoreCnt=282 Features=(null) PartitionName=(null)
+   Flags=MAINT,IGNORE_JOBS,SPEC_NODES,ALL_NODES
+   TRES=cpu=482
+   AllowedPartitions=(null) QOS=(null)
+   Users=root Groups=(null) Accounts=(null) Licenses=(null) State=INACTIVE BurstBuffer=(null)
+   MaxStartDelay=(null)
+```
+
+This flag may also be useful for reserving one or more specific nodes to
+troubleshoot issues. Note the infinite duration, which requires an administrator
+to explicitly delete the reservation once maintenance is complete:
+
+```
+$ scontrol create reservationname=maint_specific \
+   starttime=now duration=infinite \
+   user=root flags=maint nodes=n10
+Reservation created: maint_specific
+
+$ scontrol show res
+ReservationName=maint_specific StartTime=2026-09-11T13:36:53 EndTime=2027-09-11T13:36:53 Duration=365-00:00:00
+   Nodes=n10 NodeCnt=1 CoreCnt=8 Features=(null) PartitionName=(null) Flags=MAINT,SPEC_NODES
+   TRES=cpu=16
+   AllowedPartitions=(null) QOS=(null)
+   Users=root Groups=(null) Accounts=(null) Licenses=(null) State=ACTIVE BurstBuffer=(null)
+   MaxStartDelay=(null)
+```
+
+### Recurring
 
 Slurm allows a reservation to be repeated on one of several predefined
 intervals. The reservation will have the same characteristics and will
@@ -384,14 +408,13 @@ repeat.
 
 A **WEEKDAY** reservation must start on a weekday, and a **WEEKEND**
 reservation must start on a Saturday or a Sunday. The start day is determined
-in the local time zone of the slurmctld host. This is checked when the
+in the local time zone of the **slurmctld** host. This is checked when the
 reservation is created and on any update that sets **StartTime** or
 specifies a recurring flag, so adding **WEEKEND** to a reservation
 that starts on a Tuesday is rejected unless the update also sets a
-**StartTime** on a day that flag covers.
-
-Similarly, swapping between **WEEKDAY** and **WEEKEND** also needs a
-new **StartTime** on a day the incoming flag covers:
+**StartTime** on a day that flag covers. Similarly, swapping between
+**WEEKDAY** and **WEEKEND** also needs a new **StartTime** on a day the
+incoming flag covers:
 
 ```
 # 2026-08-29 was a Saturday; any future Saturday or Sunday works
@@ -399,146 +422,216 @@ $ scontrol update ReservationName=resv1 \
    Flags=-WEEKDAY,+WEEKEND StartTime=2026-08-29T09:00:00
 ```
 
-A reservation whose current occurrence has started cannot have its
-**StartTime** changed, so it cannot be swapped while it is active. A
-recurring reservation moves to its next start time once the occurrence
-ends, and the swap is accepted again from then on.
+An active reservation cannot have its **StartTime** changed, so a swap
+between the **WEEKDAY** and **WEEKEND** flags cannot be made during an
+occurrence of the recurring reservation. When the occurrence ends, the next
+start and end times are determined, at which point a swap can be made.
 
 **NOTE**: When a recurring reservation attempts to replace nodes, it
 will consider future availability of the resources and will only reserve
 resources that are in an overlapping reservation or unreserved at that time.
 
-## Reservations Floating Through Time
-
-Slurm can be used to create an advanced reservation with a start time that
-remains a fixed period of time in the future.
-These reservation are not intended to run jobs, but to prevent long running
-jobs from being initiated on specific nodes.
-That node might be placed in a DRAINING state to prevent **any** new jobs
-from being started there.
-Alternately, an advanced reservation might be placed on the node to prevent
-jobs exceeding some specific time limit from being started.
-Attempts by users to make use of a reservation with a floating start time will
-be rejected.
-When ready to perform the maintenance, place the node in DRAINING state and
-delete the previously created advanced reservation.
-
-Create the reservation by using the flag value of **TIME\_FLOAT** and a
-start time that is relative to the current time (use the keyword **now**).
-A start time given in days or weeks is Daylight Saving Time aware when the
-reservation is created.
-The reservation duration should generally be a value which is large relative
-to typical job run times in order to not adversely impact backfill scheduling
-decisions.
-Alternately the reservation can have a specific end time, in which case the
-reservation's start time will increase through time until the reservation's
-end time is reached.
-When the current time passes the reservation end time then the reservation will
-be purged.
-In the example below, node tux8 is prevented from starting any jobs exceeding
-a 60 minute time limit.
-The duration of this reservation is 100 (minutes).
+This example demonstrates the creation and viewing of a recurring reservation:
 
 ```
-$ scontrol create reservation user=operator nodes=tux8 \
-  starttime=now+60minutes duration=100 flags=time_float
+$ scontrol create reservationname=daily_ab \
+   starttime=noon duration=60 \
+   user=alan,brenda flags=daily nodecnt=10
+Reservation created: daily_ab
+
+$ scontrol show res
+ReservationName=daily_ab StartTime=2026-09-12T12:00:00 EndTime=2026-09-12T13:00:00 Duration=01:00:00
+   Nodes=n[1-10] NodeCnt=10 CoreCnt=120 Features=(null) PartitionName=active Flags=DAILY
+   TRES=cpu=240
+   AllowedPartitions=(null) QOS=(null)
+   Users=alan,brenda Groups=(null) Accounts=(null) Licenses=(null) State=INACTIVE BurstBuffer=(null)
+   MaxStartDelay=(null)
 ```
 
-## Reservations that Replace Allocated Resources
+### TIME\_FLOAT
+
+Slurm can be used to create a reservation with a start time that remains a
+fixed amount of time in the future.
+These reservations are not intended to run jobs, but to prevent long running
+jobs from being initiated on specific nodes. Because jobs cannot start on
+reserved resources if they would be running when the reservation begins, the
+reservation's start time determines the maximum job run time on those nodes.
+Unlike placing the node in a DRAINING state, which prevents **any** new jobs
+from starting there, a floating reservation only prevents jobs exceeding some
+specific time limit from being started.
+Job submissions attempting to use a floating reservation will be rejected.
+
+A floating reservation may be useful when maintenance is anticipated on some
+nodes but the exact time is not known, for example, when waiting on replacement
+parts. When ready to perform the maintenance, place the node in DRAINING
+state or create a new maintenance reservation and delete the previously created
+floating reservation. Once the reservation-imposed max run time is reached, no
+jobs will remain on the node and it will be ready for maintenance without
+any need to requeue or cancel jobs.
+
+Create the reservation by using the **TIME\_FLOAT** flag and a
+**StartTime** that is relative to the current time (use the keyword **now**).
+The **Duration** should be larger than typical job run times and the
+configured [backfill window](slurm.conf.md#OPT_bf_window).
+Otherwise, the backfill scheduler may plan jobs on the reserved resources after
+the reservation's currently expected end time, even though that end time will
+keep moving later. This may block pending jobs from getting a realistic
+start time on other nodes in the cluster. This does not apply if a specific
+**EndTime** is given, since in that case only the start time will float
+through time until the end time is reached. Then, once the current time reaches
+the end time, the reservation will be purged.
+
+In the example below, node *n8* is prevented from starting any jobs
+exceeding a 60 minute time limit. The duration of this reservation is 7 days.
+
+```
+$ scontrol create reservation \
+   starttime=now+60minutes duration=7-0 \
+   user=admin flags=time_float nodes=n8
+```
+
+**NOTE**: When **TIME\_FLOAT** is set, the **StartTime** offset
+represents the maximum run time for jobs on the reserved nodes. This means that
+the normal DST-aware calculation used when the offset is in days or weeks can
+lead to the limit being increased or decreased by 1 hour. You can avoid this by
+using units of hours, minutes, or seconds in the offset.
+
+### ANY\_NODES / LICENSE\_ONLY
+
+By default, jobs using a reservation are limited to specific nodes associated
+with the reservation. If a reservation includes the **ANY\_NODES** flag (or
+its **LICENSE\_ONLY** alias), then the reservation will only restrict access
+to specific licenses or burst buffers, and not restrict the usage of compute
+nodes. If the reservation also has the [OVERLAP](#overlap) flag,
+jobs will be allowed to use any non-license resources except for those in
+[maintenance](#maint) reservations.
+
+This type of reservation may be particularly useful if licenses are used to
+represent some system resource, such as a global file system. In the example
+below, we create a reservation for 1000 licenses with the name of *lustre*.
+This may be useful for maintenance on that resource, especially when all such
+licenses are reserved.
+
+```
+$ scontrol create reservationname=lustre_maint \
+   starttime=2026-09-18T16:00:00 duration=120 \
+   user=root flags=license_only licenses=lustre:1000
+Reservation created: lustre_maint
+
+$ scontrol show reservation
+ReservationName=lustre_maint StartTime=2026-09-18T16:00:00 EndTime=2026-09-18T18:00:00 Duration=02:00:00
+   Nodes=(null) NodeCnt=0 CoreCnt=0 Features=(null) PartitionName=(null) Flags=ANY_NODES
+   TRES=(null)
+   AllowedPartitions=(null) QOS=(null)
+   Users=root Groups=(null) Accounts=(null) Licenses=lustre:1000 State=INACTIVE BurstBuffer=(null)
+   MaxStartDelay=(null)
+```
+
+The following example reserves 100GB of burst buffer space
+starting at noon today and with a duration of 60 minutes.
+The reservation will be available only to users *alan* and *brenda*.
+
+```
+$ scontrol create reservationname=burst_buffer_ab \
+   starttime=noon duration=60 \
+   user=alan,brenda flags=any_nodes burstbuffer=100GB
+Reservation created: burst_buffer_ab
+
+$ scontrol show res
+ReservationName=burst_buffer_ab StartTime=2026-09-12T12:00:00 EndTime=2026-09-12T13:00:00 Duration=01:00:00
+   Nodes=(null) NodeCnt=0 CoreCnt=0 Features=(null) PartitionName=(null) Flags=ANY_NODES
+   TRES=(null)
+   AllowedPartitions=(null) QOS=(null)
+   Users=alan,brenda Groups=(null) Accounts=(null) Licenses=(null) State=INACTIVE BurstBuffer=100GB
+   MaxStartDelay=(null)
+```
+
+### REPLACE
 
 By default, nodes in a reservation that are DOWN or DRAINED will be replaced,
 but not nodes that are allocated to jobs. This behavior may be explicitly
 requested with the **REPLACE\_DOWN** flag.
 
-However, you may instruct Slurm to also replace nodes which are allocated to
+You may instruct Slurm to also replace nodes which are allocated to
 jobs with new idle nodes. This is done using the **REPLACE** flag as shown in
 the example below.
-The effect of this is to always maintain a constant size pool of resources.
+This maintains a constant pool of available resources within the reservation.
 This option is not supported for reservations specifying cores which
-span more than one node, rather than full nodes. (E.g. a 1 core reservation on
-node "tux1" will be moved if node "tux1" goes down, but a reservation
-containing 2 cores on node "tux1" and 3 cores on "tux2" will not be moved if
-"tux1" goes down.)
+span more than one node, rather than full nodes. For example, a 1 core
+reservation on node *tux1* will be moved if *tux1* goes down, but a
+reservation containing 2 cores on *tux1* and 3 cores on *tux2* will
+not be moved if *tux1* goes down.
 
 ```
-$ scontrol create reservation starttime=now duration=60 \
-  users=foo nodecnt=2 flags=replace
-Reservation created: foo_82
+$ scontrol create reservationname=replace_example \
+   starttime=now duration=60 \
+   users=stephen flags=replace nodecnt=2
+Reservation created: replace_example
 
 $ scontrol show res
-ReservationName=foo_82 StartTime=2014-11-20T16:21:11
-   EndTime=2014-11-20T17:21:11 Duration=01:00:00
-   Nodes=tux[0-1] NodeCnt=2 CoreCnt=12 Features=(null)
-   PartitionName=debug Flags=REPLACE
-   Users=jette Accounts=(null) Licenses=(null) State=ACTIVE
+ReservationName=replace_example StartTime=2026-09-11T13:57:55 EndTime=2026-09-11T14:57:55 Duration=01:00:00
+   Nodes=n[1-2] NodeCnt=2 CoreCnt=32 Features=(null) PartitionName=active Flags=REPLACE
+   TRES=cpu=64
+   AllowedPartitions=(null) QOS=(null)
+   Users=stephen Groups=(null) Accounts=(null) Licenses=(null) State=ACTIVE BurstBuffer=(null)
+   MaxStartDelay=(null)
 
-$ sbatch -n4 --reservation=foo_82 tmp
-Submitted batch job 97
-
-$ scontrol show res
-ReservationName=foo_82 StartTime=2014-11-20T16:21:11
-   EndTime=2014-11-20T17:21:11 Duration=01:00:00
-   Nodes=tux[1-2] NodeCnt=2 CoreCnt=12 Features=(null)
-   PartitionName=debug Flags=REPLACE
-   Users=jette Accounts=(null) Licenses=(null) State=ACTIVE
-
-$ sbatch -n4 --reservation=foo_82 tmp
-Submitted batch job 98
+$ sbatch -N1 --exclusive --reservation=replace_example --wrap="sleep 290"
+Submitted batch job 7
 
 $ scontrol show res
-ReservationName=foo_82 StartTime=2014-11-20T16:21:11
-   EndTime=2014-11-20T17:21:11 Duration=01:00:00
-   Nodes=tux[2-3] NodeCnt=2 CoreCnt=12 Features=(null)
-   PartitionName=debug Flags=REPLACE
-   Users=jette Accounts=(null) Licenses=(null) State=ACTIVE
+ReservationName=replace_example StartTime=2026-09-11T13:57:55 EndTime=2026-09-11T14:57:55 Duration=01:00:00
+   Nodes=n[2-3] NodeCnt=2 CoreCnt=32 Features=(null) PartitionName=active Flags=REPLACE
+   TRES=cpu=64
+   AllowedPartitions=(null) QOS=(null)
+   Users=stephen Groups=(null) Accounts=(null) Licenses=(null) State=ACTIVE BurstBuffer=(null)
+   MaxStartDelay=(null)
+
+$ sbatch -N1 --exclusive --reservation=replace_example --wrap="sleep 290"
+Submitted batch job 8
+
+$ scontrol show res
+ReservationName=replace_example StartTime=2026-09-11T13:57:55 EndTime=2026-09-11T14:57:55 Duration=01:00:00
+   Nodes=n[3-4] NodeCnt=2 CoreCnt=32 Features=(null) PartitionName=active Flags=REPLACE
+   TRES=cpu=64
+   AllowedPartitions=(null) QOS=(null)
+   Users=stephen Groups=(null) Accounts=(null) Licenses=(null) State=ACTIVE BurstBuffer=(null)
+   MaxStartDelay=(null)
 
 $ squeue
-JOBID PARTITION  NAME  USER ST  TIME  NODES NODELIST(REASON)
-   97     debug   tmp   foo  R  0:09      1 tux0
-   98     debug   tmp   foo  R  0:07      1 tux1
+             JOBID PARTITION     NAME     USER ST       TIME  NODES NODELIST(REASON)
+                 8    active     wrap  stephen  R       0:09      1 n2
+                 7    active     wrap  stephen  R       0:24      1 n1
 ```
 
-## FLEX Reservations
+### FLEX
 
 By default, jobs that run in reservations must fit within the time and
-size constraints of the reserved resources. With the **FLEX** flag jobs
+size constraints of the reserved resources. With the **FLEX** flag, jobs
 are able to start before the reservation begins or continue after it ends.
-They are also able to use the reserved node(s) along with additional nodes if
-required and available.
+They are also able to use the reserved resources along with additional resources
+if required and available (excluding resources held by other reservations that
+overlap the job's run time).
 
-Unless this reservation also has the **MAINT** flag, resources held by
-other reservations are still off limits. A reservation that reserves whole
-nodes keeps those nodes excluded, unless the **FLEX** reservation also has
-the **OVERLAP** flag and the nodes belong to both reservations. When the
-other reservation reserves only part of each node, its reserved cores are
-excluded instead of its nodes, so a job may still be allocated the unreserved
-cores on those nodes. **OVERLAP** never grants access to another reservation
-that has the **MAINT** flag: if it reserves whole nodes those nodes stay
-excluded, and if it reserves only part of each node its reserved cores do. A
-reservation that holds no nodes of its own (a license or
-burst buffer reservation created with **ANY\_NODES**) and that also has the
-**OVERLAP** flag keeps the full **OVERLAP** grant: its jobs may use any
-node that is not in a **MAINT** reservation.
-
-The default behavior for jobs that request a reservation is that they must
-be able to run within the confines (time and space) of that reservation.
 The following example shows that the **FLEX** flag allows the job to run
 before the reservation starts, after it ends, and on a node outside
 of the reservation.
 
 ```
-$ scontrol create reservation user=user1 nodes=node01 starttime=now+10minutes duration=10 flags=flex
-Reservation created: user1_831
+$ scontrol create reservationname=flex_example \
+   starttime=now+10minutes duration=10 \
+   users=stephen flags=flex nodes=n1
+Reservation created: flex_example
 
-$ sbatch -wnode0[1-2] -t30:00 --reservation=user1_831 test.job
-Submitted batch job 57996
+$ sbatch -N 2 -t 30 --reservation=flex_example --wrap="sleep 290"
+Submitted batch job 11
 
 $ squeue
              JOBID PARTITION     NAME     USER ST       TIME  NODES NODELIST(REASON)
-             57996     debug sleepjob    user1  R       0:08      2 node[01-02]
+                11    active     wrap  stephen  R       0:01      2 n[1,6]
 ```
 
-## Magnetic Reservations
+### MAGNETIC
 
 The default behavior for reservations is that jobs must request a
 reservation in order to run in it. The **MAGNETIC** flag allows you to
@@ -550,57 +643,62 @@ jobs that meet the access control requirements.
 heterogeneous jobs will only run in magnetic reservations if they explicitly
 request the reservation.
 
-The following example shows a reservation created on node05. The user
+The following example shows a reservation created on *n5*. The user
 specified as being able to access the reservation then submits a job and
 the job starts on the reserved node.
 
 ```
-$ scontrol create reservation user=user1 nodes=node05 starttime=now duration=10 flags=magnetic
-Reservation created: user1_850
+$ scontrol create reservationname=magnetic_example \
+   starttime=now duration=10 \
+   user=stephen flags=magnetic nodes=n5
+Reservation created: magnetic_example
 
 $ scontrol show res
-ReservationName=user1_850 StartTime=2020-07-29T13:44:13 EndTime=2020-07-29T13:54:13 Duration=00:10:00
-   Nodes=node05 NodeCnt=1 CoreCnt=12 Features=(null) PartitionName=(null) Flags=SPEC_NODES,MAGNETIC
-   TRES=cpu=12
-   Users=user1 Accounts=(null) Licenses=(null) State=ACTIVE BurstBuffer=(null)
+ReservationName=magnetic_example StartTime=2026-09-11T14:12:55 EndTime=2026-09-11T14:22:55 Duration=00:10:00
+   Nodes=n5 NodeCnt=1 CoreCnt=16 Features=(null) PartitionName=(null) Flags=SPEC_NODES,MAGNETIC
+   TRES=cpu=32
+   AllowedPartitions=(null) QOS=(null)
+   Users=stephen Groups=(null) Accounts=(null) Licenses=(null) State=ACTIVE BurstBuffer=(null)
    MaxStartDelay=(null)
 
-$ sbatch -N1 -t5:00 test.job
-Submitted batch job 62297
+$ sbatch -N 1 -t 5 --wrap="sleep 290"
+Submitted batch job 12
 
 $ squeue
              JOBID PARTITION     NAME     USER ST       TIME  NODES NODELIST(REASON)
-             62297     debug sleepjob    user1  R       0:04      1 node05
+                12    active     wrap  stephen  R       0:02      1 n5
 ```
 
-## Reservation Purging After Last Job
+### PURGE\_COMP
 
 A reservation may be automatically purged after the last associated job
-completes. This is accomplished by using a "purge\_comp" flag.
-Once the reservation has been created, it must be populated within 5 minutes
-of its start time or it will be purged before any jobs have been run.
+completes. This is accomplished by using the **PURGE\_COMP** flag.
+This flag accepts a timespec (default 5 minutes) indicating how long the
+reservation may be idle before it is purged (see
+[scontrol man page](scontrol.md#OPT_PURGE_COMP) for details).
+Once the reservation has started, it must be populated within the allowed idle
+time or it will be purged before any jobs have been run.
 
 ## Reservation Accounting
 
 Jobs executed within a reservation are accounted for using the appropriate
 user and account. If resources within a reservation are not used, those
 resources will be accounted for as being used by all users or accounts
-associated with the reservation on an equal basis (e.g. if two users are
+associated with the reservation on an equal basis. For example, if two users are
 eligible to use a reservation and neither does, each user will be reported
-to have used half of the reserved resources).
+to have used half of the reserved resources.
 
 ## Prolog and Epilog
 
 Slurm supports both a reservation prolog and epilog.
 They may be configured using the **ResvProlog** and **ResvEpilog**
-configuration parameters in the slurm.conf file.
-These scripts can be used to cancel jobs, modify partition configuration,
-etc.
+configuration parameters in slurm.conf. These scripts can be used to cancel
+jobs, modify partition configuration, etc.
 
-## Future Work
+## Limitations
 
-Reservations made within a partition having gang scheduling assumes
-the highest level rather than the actual level of time-slicing when
-considering the initiation of jobs.
+When [gang scheduling](gang_scheduling.md) is enabled and a
+reservation is set to start in the future, planning of jobs before that
+reservation assumes the maximum allowed number of jobs sharing resources.
 This will prevent the initiation of some jobs which would complete execution
-before a reservation given fewer jobs to time-slice with.
+before a reservation if fewer jobs attempt to share resources.

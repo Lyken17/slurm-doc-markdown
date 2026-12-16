@@ -2,8 +2,6 @@
 
 # [Slurm Workload Manager](/)
 
-[SchedMD](https://www.schedmd.com/)
-
 ## Navigation
 
 [Slurm Workload Manager](/)
@@ -271,12 +269,12 @@ differences with other versions.
 
 ### Setup
 
-1. Install [openapi-generator-cli](https://openapi-generator.tech/docs/installation/)
+1. Install [openapi-generator-cli](https://github.com/openapitools/openapi-generator-cli#installation) with npm
 2. Compile the client library:
 
    ```
    slurmrestd --generate-openapi-spec > openapi.json
-   openapi-generator-cli generate -i openapi.json -g python -o py_api_client
+   npx openapi-generator-cli generate -i openapi.json -g python -o py_api_client
    ```
 3. (Optional, though recommended) Initialize and activate a Python virtual
    environment.

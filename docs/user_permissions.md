@@ -2,8 +2,6 @@
 
 # [Slurm Workload Manager](/)
 
-[SchedMD](https://www.schedmd.com/)
-
 ## Navigation
 
 [Slurm Workload Manager](/)
@@ -63,8 +61,27 @@ A special privileged user, usually an account manager, that can add
 users or sub-accounts to the account they are coordinator over.
 This should be a trusted person since they can change limits on account and
 user associations, as well as cancel, requeue or reassign accounts of jobs
-inside their realm. Note that a coordinator may not increase job limits above
-the parent ones.
+inside their realm. A coordinator may not raise a limit above what the parent
+account allows. Limits are checked as follows:
+
+* A **Grp\*** limit, such as **GrpJobs** or **GrpTRES**, may not be
+  raised above the most restrictive value set on any ancestor account. These
+  limits are enforced at every level of the account tree.
+* A **Max\*** limit, such as **MaxJobs** or **MaxTRES**, may not be
+  raised above the value of its parent account.
+  **Priority** is checked the same way, but a parent **Priority** of 0 does
+  not bound a child's **Priority**.
+* A **MinPrioThreshold** may not be lowered below the value of its parent
+  account, since a higher threshold is more restrictive.
+* A limit that is already above the parent's, for example one set by an
+  administrator, may still be lowered.
+* When a single update both moves an account (**Parent**=...) and sets
+  limits, the new limits are checked against the new parent's limits or current
+  limits if set, which ever is less restrictive. The move itself, and the limits
+  the update does not set, are not checked.
+* A **TresDecayHalfLife** may be lengthened but not shortened beyond its
+  parent account limit.
+  See [sacctmgr](sacctmgr.md#OPT_TresDecayHalfLife).
 
 Set using a table in Slurm's database defining users and accounts for
 which they can serve as coordinators.

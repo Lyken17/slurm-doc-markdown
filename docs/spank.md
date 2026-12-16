@@ -2,8 +2,6 @@
 
 # [Slurm Workload Manager](/)
 
-[SchedMD](https://www.schedmd.com/)
-
 ## Navigation
 
 [Slurm Workload Manager](/)
@@ -75,7 +73,9 @@ can change between major releases.
 
 In local context, only the **init**, **exit**, **init\_post\_opt**, and
 **local\_user\_init** functions are called. In allocator context, only the
-**init**, **exit**, and **init\_post\_opt** functions are called.
+**init**, **exit**, and **init\_post\_opt** functions are called, except
+in **scrontab**, which loads plugins in allocator context but calls only
+**init** and **exit**.
 Similarly, in slurmd context, only the **init** and **slurmd\_exit**
 callbacks are active, and in the job\_script context, only the **job\_prolog**
 and **job\_epilog** callbacks are used.
@@ -108,10 +108,11 @@ count **ac**.
 A plugin may also define the following variables that will be used by Slurm:
 
 **slurm\_spank\_init\_failure\_mode**
-:   When a slurm\_spank\_init call fails, change how that failure is handled by Slurm.
+:   When **slurm\_spank\_init** fails, this variable selects how Slurm handles
+    that failure. It applies only to **slurm\_spank\_init**.
     Recognized values are:
 
-    : : **ESPANK\_NODE\_FAILURE** : Slurm considers the node to be at fault and marks it as drained. The job may be requeued. This is the default. : **ESPANK\_JOB\_FAILURE** : Slurm considers the job to be at fault and marks it as failed (not to be requeued). The node will not be drained.
+    : : **ESPANK\_NODE\_FAILURE** : When **slurm\_spank\_init** fails in the batch step (the step that runs the batch script), Slurm considers the node to be at fault and drains it. This is the default. If the job may be requeued (see **JobRequeue** in **[slurm.conf](slurm.conf.md)**(5) and **--requeue** in **[sbatch](sbatch.md)**(1)), the job is also requeued; otherwise it is marked as failed. No other step drains the node. When **PrologFlags=Contain** is set (see **[slurm.conf](slurm.conf.md)**(5)), a failure in the extern step requeues a batch job and cancels a non-batch job. A failure in any other step, including an **srun** step inside a batch job, only fails that step. : **ESPANK\_JOB\_FAILURE** : Slurm considers the job to be at fault and marks it as failed (not to be requeued). The node will not be drained.
 
 **SPANK** plugins can query the current list of supported slurm\_spank
 symbols to determine if the current version supports a given plugin hook.
@@ -343,9 +344,11 @@ For example:
 ```
 
 Tells **slurmd** to load the plugin **test.so** passing no arguments.
-If a **SPANK** plugin is *required*, then failure of any of the
-plugin's functions will cause **slurmd**, or the job allocator command to
-terminate the job, while *optional* plugins only cause a warning.
+If a **SPANK** plugin is *required*, a non-zero return from one of
+its functions is an error. See the **Errors** section for the effect on
+the client, the node, and the job. A failure of **slurm\_spank\_exit**
+does not fail the job. Failures in *optional* plugins only cause a
+warning.
 
 If a fully-qualified path is not specified for a plugin, then the
 currently configured *PluginDir* in **[slurm.conf](slurm.conf.md)**(5) is searched.
@@ -376,7 +379,11 @@ launching job.
 
 ## Errors
 
-When SPANK plugin results in a non-zero result, the following changes will result:
+When a SPANK function returns a non-zero result, the following changes
+result. Where **slurm\_spank\_init** fails, the rows assume the default
+**slurm\_spank\_init\_failure\_mode** of **ESPANK\_NODE\_FAILURE**. The
+**sbatch** remote rows assume a job that may be requeued; see the
+paragraphs after the table.
 
 |  |  |  |  |  |  |
 | --- | --- | --- | --- | --- | --- |
@@ -386,35 +393,74 @@ When SPANK plugin results in a non-zero result, the following changes will resul
 | srun | slurm\_spank\_init\_post\_opt | local | 1 | no | yes |
 | srun | slurm\_spank\_local\_user\_init | local | 1 | no | yes |
 | srun | slurm\_spank\_init | remote | 1 | no | no |
-| srun | slurm\_spank\_user\_init | remote | 0 | no | no |
+| srun | slurm\_spank\_user\_init | remote | 1 | no | yes |
 | srun | slurm\_spank\_task\_init\_privileged | remote | 1 | no | yes |
-| srun | slurm\_spank\_task\_post\_fork | remote | 0 | no | no |
+| srun | slurm\_spank\_task\_post\_fork | remote | 1 | no | yes |
 | srun | slurm\_spank\_task\_init | remote | 1 | no | yes |
 | srun | slurm\_spank\_task\_exit | remote | 0 | no | no |
-| srun | slurm\_spank\_exit | local | 0 | no | yes |
+| srun | slurm\_spank\_exit | local | 0 | no | no |
 | --- | | | | | |
 | salloc | slurm\_spank\_init | allocator | 1 | no | yes |
 | salloc | slurm\_spank\_init\_post\_opt | allocator | 1 | no | yes |
-| salloc | slurm\_spank\_init | remote | 1 | no | no |
+| salloc | slurm\_spank\_init | local | 1 | no | yes |
+| salloc | slurm\_spank\_init\_post\_opt | local | 1 | no | yes |
+| salloc | slurm\_spank\_local\_user\_init | local | 1 | no | yes |
+| salloc | slurm\_spank\_init | remote | 1 | no | yes |
 | salloc | slurm\_spank\_user\_init | remote | 1 | no | yes |
 | salloc | slurm\_spank\_task\_init\_privileged | remote | 1 | no | yes |
 | salloc | slurm\_spank\_task\_post\_fork | remote | 1 | no | yes |
 | salloc | slurm\_spank\_task\_init | remote | 1 | no | yes |
 | salloc | slurm\_spank\_task\_exit | remote | 0 | no | no |
-| salloc | slurm\_spank\_exit | allocator | 0 | no | yes |
+| salloc | slurm\_spank\_exit | local | 0 | no | no |
+| salloc | slurm\_spank\_exit | allocator | 0 | no | no |
 | --- | | | | | |
 | sbatch | slurm\_spank\_init | allocator | 1 | no | yes |
 | sbatch | slurm\_spank\_init\_post\_opt | allocator | 1 | no | yes |
-| sbatch | slurm\_spank\_init | remote | 1 | yes | no |
-| sbatch | slurm\_spank\_user\_init | remote | 1 | yes | yes |
+| sbatch | slurm\_spank\_init | local | 1 | no | yes |
+| sbatch | slurm\_spank\_init\_post\_opt | local | 1 | no | yes |
+| sbatch | slurm\_spank\_local\_user\_init | local | 1 | no | yes |
+| sbatch | slurm\_spank\_init | remote | n/a | yes | no |
+| sbatch | slurm\_spank\_user\_init | remote | n/a | yes | no |
 | sbatch | slurm\_spank\_task\_init\_privileged | remote | 1 | no | yes |
-| sbatch | slurm\_spank\_task\_post\_fork | remote | 1 | yes | yes |
+| sbatch | slurm\_spank\_task\_post\_fork | remote | n/a | yes | no |
 | sbatch | slurm\_spank\_task\_init | remote | 1 | no | yes |
 | sbatch | slurm\_spank\_task\_exit | remote | 0 | no | no |
+| sbatch | slurm\_spank\_exit | local | 0 | no | no |
 | sbatch | slurm\_spank\_exit | allocator | 0 | no | no |
 | --- | | | | | |
 | scrontab | slurm\_spank\_init | allocator | 1 | no | no |
 | scrontab | slurm\_spank\_exit | allocator | 0 | no | no |
+
+**Exitcode** is the exit status of the client command, or **n/a** if the
+client command does not return a status for that failure. **sbatch** exits 0
+once the job script is accepted. Hooks that run after submission do not
+change that status. With **--wait**, **sbatch** instead returns the
+exit code of the job, and only after the job terminates.
+
+The **slurm\_spank\_init**, **slurm\_spank\_user\_init**, and
+**slurm\_spank\_task\_post\_fork** rows for **sbatch** remote context all
+drain the node on failure, and, if the job may be requeued (see
+**JobRequeue** in **[slurm.conf](slurm.conf.md)**(5) and **--requeue** in
+**[sbatch](sbatch.md)**(1)), requeue it instead of failing it. These three rows show that
+default result: Exitcode n/a, because **sbatch --wait** does not return
+until the requeued job terminates, and Fails job no. If the job may not be
+requeued, for example with **--no-requeue**, the job fails instead, and
+**sbatch --wait** returns Exitcode 1. Only **slurm\_spank\_init** consults
+**slurm\_spank\_init\_failure\_mode** above; the other two rows drain and
+requeue regardless of that variable.
+
+For **local** rows under **salloc** and **sbatch**, the hook runs in
+an **srun** command inside the allocation, so the Exitcode and Fails job
+cells assume that **srun**'s exit status reaches the client and the job.
+**salloc** returns that status directly. **sbatch** returns it only
+with **--wait**, and otherwise still exits 0. The job fails only if the
+enclosing command or batch script propagates **srun**'s exit status; a
+batch script that discards it completes normally.
+
+A failure of **slurm\_spank\_init** in remote context only fails the step.
+Under **srun** the job is not failed. Under **salloc** the job fails only
+if the command that **salloc** runs exits non-zero, as it does when that
+command is an **srun** whose step failed.
 
 **NOTE**: The behavior for **ProctrackType=proctrack/pgid** may result in
 timeouts for **slurm\_spank\_task\_post\_fork** with **remote** context on
@@ -464,4 +510,4 @@ details.
 
 This document was created by
 *man2html* using the manual pages.  
-Time: 20:23:17 GMT, November 24, 2026
+Time: 21:01:10 GMT, December 15, 2026

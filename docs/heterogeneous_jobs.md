@@ -2,8 +2,6 @@
 
 # [Slurm Workload Manager](/)
 
-[SchedMD](https://www.schedmd.com/)
-
 ## Navigation
 
 [Slurm Workload Manager](/)
@@ -721,6 +719,12 @@ The slurmstepd step management (*--stepmgr*) setting cannot be
 configured independently per component. The *--stepmgr* setting on the
 first component (the heterogeneous job leader) is applied to the whole job;
 the setting on any other component is overridden to match the leader.
+
+When [SwitchType](slurm.conf.md#OPT_SwitchType) is
+*switch/hpe\_slingshot*, heterogeneous jobs do not use a step manager.
+The *--stepmgr* option and
+[SlurmctldParameters=enable\_stepmgr](slurm.conf.md#OPT_enable_stepmgr) are ignored for them without an
+error, and their steps are managed by slurmctld.
 
 Heterogeneous jobs are only scheduled by the backfill scheduler plugin.
 The more frequently executed scheduling logic only starts jobs on a first-in

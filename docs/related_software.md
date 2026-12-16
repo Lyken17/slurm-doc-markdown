@@ -2,8 +2,6 @@
 
 # [Slurm Workload Manager](/)
 
-[SchedMD](https://www.schedmd.com/)
-
 ## Navigation
 
 [Slurm Workload Manager](/)
@@ -186,8 +184,9 @@ administrators.
   Some Slurm plugins ([slurmrestd](rest.md),
   [burst\_buffer/datawarp](burst_buffer.md),
   [burst\_buffer/lua](burst_buffer.md),
-  [jobcomp/elasticsearch](elasticsearch.md), and
-  [jobcomp/kafka](jobcomp_kafka.md)) parse and/or
+  [jobcomp/elasticsearch](elasticsearch.md),
+  [jobcomp/kafka](jobcomp_kafka.md), and
+  commands that recognize a `--json` flag) parse and/or
   serialize JSON format data. These plugins and slurmrestd are designed to
   make use of the **JSON-C library (>= v0.15)** for this purpose.
   Instructions for the build are as follows:
