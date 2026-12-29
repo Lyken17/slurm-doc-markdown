@@ -181,15 +181,19 @@ administrators.
   
 * [**JSON**](https://github.com/json-c/json-c/wiki)
 
-  Some Slurm plugins ([slurmrestd](rest.md),
-  [burst\_buffer/datawarp](burst_buffer.md),
-  [burst\_buffer/lua](burst_buffer.md),
+  Some parts of Slurm parse and/or serialize JSON format data. The
+  `serializer/xjson` plugin can provide this functionality for
+  [slurmrestd](rest.md),
   [jobcomp/elasticsearch](elasticsearch.md),
-  [jobcomp/kafka](jobcomp_kafka.md), and
-  commands that recognize a `--json` flag) parse and/or
-  serialize JSON format data. These plugins and slurmrestd are designed to
-  make use of the **JSON-C library (>= v0.15)** for this purpose.
-  Instructions for the build are as follows:
+  [jobcomp/kafka](jobcomp_kafka.md),
+  [burst\_buffer/lua](burst_buffer.md), and commands that
+  recognize a `--json` flag. The `serializer/xjson`
+  plugin is always built and needs no external library.
+  However, the **JSON-C library (>= v0.15)** is needed to build the
+  `serializer/json`,
+  [burst\_buffer/datawarp](burst_buffer.md), and
+  `switch/hpe_slingshot` plugins.
+  Instructions for the build with the JSON-C library are as follows:
 
   ```
   git clone --depth 1 --single-branch -b json-c-0.15-20200726 https://github.com/json-c/json-c.git json-c
@@ -200,11 +204,10 @@ administrators.
   sudo make install
   ```
 
-  Declare the package configuration path before compiling Slurm
-  (example provided for /bin/sh):
+  Add the following argument when running *configure* for Slurm:
 
   ```
-  export PKG_CONFIG_PATH=/usr/local/lib/pkgconfig/:$PKG_CONFIG_PATH
+  --with-json=/usr/local/
   ```
   
 * [**HTTP Parser**](https://github.com/nodejs/http-parser)

@@ -48,6 +48,59 @@ any target slurmrestd daemon. Development of clients should always be designed
 to use the highest version of the plugins available to avoid needing to port
 clients sooner than would be otherwise required.
 
+## Slurm 26.11.2
+
+### data\_parser/v0.0.46
+
+#### Modified Fields
+
+|  |  |
+| --- | --- |
+| Replaced | .components.schemas["v0.0.46\_job\_desc\_msg"].properties.rlimits.properties.as.description = "Address space limit, in bytes (Address space limit, in bytes.) (64 bit integer number with flags)"; |
+| Replaced | .components.schemas["v0.0.46\_job\_desc\_msg"].properties.rlimits.properties.memlock.description = "Locked-in-memory address space, in bytes (Locked-in-memory address space, in bytes.) (64 bit integer number with flags)"; |
+| Replaced | .components.schemas["v0.0.46\_job\_desc\_msg"].properties.temporary\_disk\_per\_node.description = "Minimum tmp disk space in mebibytes required per node"; |
+| Replaced | .components.schemas["v0.0.46\_job\_info"].properties.minimum\_tmp\_disk\_per\_node.description = "Minimum tmp disk space in mebibytes required per node (32 bit integer number with flags)"; |
+| Replaced | .components.schemas["v0.0.46\_kill\_jobs\_msg"].properties.flags.description = "Signaling flags. No flag set by default, which is equivalent to the behavior of scancel without --batch or --full."; |
+| Replaced | .components.schemas["v0.0.46\_node\_resource\_layout"].properties.mem\_alloc.description = "Allocated memory in mebibytes"; |
+| Replaced | .info.version = "Slurm-26.11.2"; |
+| Replaced | .info["x-slurm"].release = "26.11.2"; |
+| Replaced | .info["x-slurm"].version.micro = "2"; |
+| Replaced | .paths["/slurm/v0.0.46/job/{job\_id}"]["delete"].parameters[1].description = "Signal to send to Job. For signals other than SIGKILL, set flags to FULL\_STEPS\_ONLY to match plain scancel --signal behavior."; |
+| Replaced | .paths["/slurm/v0.0.46/job/{job\_id}"]["delete"].parameters[2].description = "Signaling flags. Defaults to FULL\_JOB if omitted, which is equivalent to scancel's --full option."; |
+
+### data\_parser/v0.0.45
+
+#### Modified Fields
+
+|  |  |
+| --- | --- |
+| Replaced | .info.version = "Slurm-26.11.2"; |
+| Replaced | .info["x-slurm"].release = "26.11.2"; |
+| Replaced | .info["x-slurm"].version.micro = "2"; |
+
+### data\_parser/v0.0.44
+
+#### Modified Fields
+
+|  |  |
+| --- | --- |
+| Replaced | .info.version = "Slurm-26.11.2"; |
+| Replaced | .info["x-slurm"].release = "26.11.2"; |
+| Replaced | .info["x-slurm"].version.micro = "2"; |
+
+### data\_parser/v0.0.43
+
+#### Modified Fields
+
+|  |  |
+| --- | --- |
+| Replaced | .components.schemas["v0.0.43\_kill\_jobs\_msg"].properties.flags.description = "Signaling flags. No flag set by default, which is equivalent to the behavior of scancel without --batch or --full."; |
+| Replaced | .info.version = "Slurm-26.11.2"; |
+| Replaced | .info["x-slurm"].release = "26.11.2"; |
+| Replaced | .info["x-slurm"].version.micro = "2"; |
+| Replaced | .paths["/slurm/v0.0.43/job/{job\_id}"]["delete"].parameters[1].description = "Signal to send to Job. For signals other than SIGKILL, set flags to FULL\_STEPS\_ONLY to match plain scancel --signal behavior."; |
+| Replaced | .paths["/slurm/v0.0.43/job/{job\_id}"]["delete"].parameters[2].description = "Signaling flags. Defaults to FULL\_JOB if omitted, which is equivalent to scancel's --full option."; |
+
 ## Slurm 26.11.1
 
 ### data\_parser/v0.0.46
@@ -1685,6 +1738,48 @@ The v0.0.43 plugin has now been marked as deprecated.
 #### Removal notice
 
 The v0.0.42 plugin has now been removed.
+
+## Slurm 26.05.7
+
+### data\_parser/v0.0.45
+
+#### Modified Fields
+
+|  |  |
+| --- | --- |
+| Replaced | .info.version = "Slurm-26.05.7"; |
+| Replaced | .info["x-slurm"].release = "26.05.7"; |
+| Replaced | .info["x-slurm"].version.micro = "7"; |
+
+### data\_parser/v0.0.44
+
+#### Modified Fields
+
+|  |  |
+| --- | --- |
+| Replaced | .info.version = "Slurm-26.05.7"; |
+| Replaced | .info["x-slurm"].release = "26.05.7"; |
+| Replaced | .info["x-slurm"].version.micro = "7"; |
+
+### data\_parser/v0.0.43
+
+#### Modified Fields
+
+|  |  |
+| --- | --- |
+| Replaced | .info.version = "Slurm-26.05.7"; |
+| Replaced | .info["x-slurm"].release = "26.05.7"; |
+| Replaced | .info["x-slurm"].version.micro = "7"; |
+
+### data\_parser/v0.0.42
+
+#### Modified Fields
+
+|  |  |
+| --- | --- |
+| Replaced | .info.version = "Slurm-26.05.7"; |
+| Replaced | .info["x-slurm"].release = "26.05.7"; |
+| Replaced | .info["x-slurm"].version.micro = "7"; |
 
 ## Slurm 26.05.6
 
@@ -4238,6 +4333,48 @@ The v0.0.42 plugin has now been marked as deprecated.
 
 The v0.0.41 plugin has now been removed.
 
+## Slurm 25.11.10
+
+### data\_parser/v0.0.44
+
+#### Modified Fields
+
+|  |  |
+| --- | --- |
+| Replaced | .info.version = "Slurm-25.11.10"; |
+| Replaced | .info["x-slurm"].release = "25.11.10"; |
+| Replaced | .info["x-slurm"].version.micro = "10"; |
+
+### data\_parser/v0.0.43
+
+#### Modified Fields
+
+|  |  |
+| --- | --- |
+| Replaced | .info.version = "Slurm-25.11.10"; |
+| Replaced | .info["x-slurm"].release = "25.11.10"; |
+| Replaced | .info["x-slurm"].version.micro = "10"; |
+
+### data\_parser/v0.0.42
+
+#### Modified Fields
+
+|  |  |
+| --- | --- |
+| Replaced | .info.version = "Slurm-25.11.10"; |
+| Replaced | .info["x-slurm"].release = "25.11.10"; |
+| Replaced | .info["x-slurm"].version.micro = "10"; |
+
+### data\_parser/v0.0.41
+
+#### Modified Fields
+
+|  |  |
+| --- | --- |
+| Replaced | .info.version = "Slurm-25.11.10"; |
+| Replaced | .info["x-slurm"].release = "25.11.10"; |
+| Replaced | .info["x-slurm"].version.micro = "10"; |
+
 ## Slurm 25.11.9
 
 ### data\_parser/v0.0.44
@@ -5380,6 +5517,48 @@ The v0.0.41 plugin has now been marked as deprecated.
 #### Removal notice
 
 The v0.0.40 plugin has now been removed.
+
+## Slurm 25.05.10
+
+### data\_parser/v0.0.43
+
+#### Modified Fields
+
+|  |  |
+| --- | --- |
+| Replaced | .info.version = "Slurm-25.05.10"; |
+| Replaced | .info["x-slurm"].release = "25.05.10"; |
+| Replaced | .info["x-slurm"].version.micro = "10"; |
+
+### data\_parser/v0.0.42
+
+#### Modified Fields
+
+|  |  |
+| --- | --- |
+| Replaced | .info.version = "Slurm-25.05.10"; |
+| Replaced | .info["x-slurm"].release = "25.05.10"; |
+| Replaced | .info["x-slurm"].version.micro = "10"; |
+
+### data\_parser/v0.0.41
+
+#### Modified Fields
+
+|  |  |
+| --- | --- |
+| Replaced | .info.version = "Slurm-25.05.10"; |
+| Replaced | .info["x-slurm"].release = "25.05.10"; |
+| Replaced | .info["x-slurm"].version.micro = "10"; |
+
+### data\_parser/v0.0.40
+
+#### Modified Fields
+
+|  |  |
+| --- | --- |
+| Replaced | .info.version = "Slurm-25.05.10"; |
+| Replaced | .info["x-slurm"].release = "25.05.10"; |
+| Replaced | .info["x-slurm"].version.micro = "10"; |
 
 ## Slurm 25.05.9
 

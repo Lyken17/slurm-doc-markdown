@@ -81,6 +81,8 @@ implementation.
 * All containers must run under unprivileged (i.e. rootless) invocation.
   All commands are called by Slurm as the user with no special
   permissions.
+* During step cleanup, the OCI query, kill, and delete commands run as the
+  job user and are killed after 10 seconds each.
 * Custom container networks are not supported. All containers should work
   with the ["host"
   network](https://docs.docker.com/engine/network/drivers/host/).
@@ -241,55 +243,6 @@ RunTimeRun="singularity exec --userns %r %@"
 RunTimeKill="kill -s SIGTERM %p"
 RunTimeDelete="kill -s SIGKILL %p"
 ```
-
-### oci.conf example for [Singularity v4.0.2](https://docs.sylabs.io/guides/4.0/admin-guide/installation.html) in OCI mode:
-
-**NOTE**: SingularityCE is end of life. See the
-[note above](#singularity_native) for details.
-
-Singularity v4.x requires setuid mode for OCI support.
-
-```
-EnvExclude="^(SLURM_CONF|SLURM_CONF_SERVER)="
-RunTimeEnvExclude="^(SLURM_CONF|SLURM_CONF_SERVER)="
-RunTimeQuery="sudo singularity oci state %n.%u.%j.%s.%t"
-RunTimeRun="sudo singularity oci run --bundle %b %n.%u.%j.%s.%t"
-RunTimeKill="sudo singularity oci kill %n.%u.%j.%s.%t"
-RunTimeDelete="sudo singularity oci delete %n.%u.%j.%s.%t"
-```
-
-**WARNING**: Singularity (v4.0.2) requires *sudo* or setuid binaries
-for OCI support, which is a security risk since the user is able to modify
-these calls. This example is only provided for testing purposes.
-
-**WARNING**:
-[Upstream singularity development](https://groups.google.com/a/lbl.gov/g/singularity/c/vUMUkMlrpQc/m/gIsEiiP7AwAJ) of the OCI interface appears to have
-ceased and sites should use the [user
-namespace support](#singularity_native) instead.
-
-### oci.conf example for hpcng Singularity v3.8.0:
-
-**NOTE**: hpcng Singularity is end of life and no longer maintained.
-This example is only provided for reference.
-
-```
-EnvExclude="^(SLURM_CONF|SLURM_CONF_SERVER)="
-RunTimeEnvExclude="^(SLURM_CONF|SLURM_CONF_SERVER)="
-RunTimeQuery="sudo singularity oci state %n.%u.%j.%s.%t"
-RunTimeCreate="sudo singularity oci create --bundle %b %n.%u.%j.%s.%t"
-RunTimeStart="sudo singularity oci start %n.%u.%j.%s.%t"
-RunTimeKill="sudo singularity oci kill %n.%u.%j.%s.%t"
-RunTimeDelete="sudo singularity oci delete %n.%u.%j.%s.%t
-```
-
-**WARNING**: Singularity (v3.8.0) requires *sudo* or setuid binaries
-for OCI support, which is a security risk since the user is able to modify
-these calls. This example is only provided for testing purposes.
-
-**WARNING**:
-[Upstream singularity development](https://groups.google.com/a/lbl.gov/g/singularity/c/vUMUkMlrpQc/m/gIsEiiP7AwAJ) of the OCI interface appears to have
-ceased and sites should use the [user
-namespace support](#singularity_native) instead.
 
 ### oci.conf example for [Charliecloud](https://github.com/hpc/charliecloud) (v0.30)
 
@@ -962,17 +915,6 @@ alternative container solutions:
   skopeo copy docker://alpine:latest oci:alpine:latest
   umoci unpack --rootless --image alpine ~/oci_images/alpine
   srun --container="$HOME/oci_images/alpine" uptime
-  ```
-- Use [singularity](https://docs.sylabs.io/guides/4.1/user-guide/oci_runtime.html) to generate a full image:
-
-  ```
-  mkdir -p ~/oci_images/alpine/
-  cd ~/oci_images/alpine/
-  singularity pull alpine
-  sudo singularity oci mount ~/oci_images/alpine/alpine_latest.sif ~/oci_images/alpine
-  mv config.json singularity_config.json
-  runc spec --rootless
-  srun --container="$HOME/oci_images/alpine/" uptime
   ```
 
 ## Example OpenMPI v5 + PMIx v4 container

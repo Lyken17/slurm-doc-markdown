@@ -2,8 +2,6 @@
 
 # [Slurm Workload Manager](/)
 
-[SchedMD](https://www.schedmd.com/)
-
 ## Navigation
 
 [Slurm Workload Manager](/)
@@ -124,4 +122,4 @@ details.
 
 This document was created by
 *man2html* using the manual pages.  
-Time: 20:23:16 GMT, November 24, 2026
+Time: 19:00:28 GMT, December 29, 2026

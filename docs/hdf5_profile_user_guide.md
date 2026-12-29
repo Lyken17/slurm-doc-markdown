@@ -289,13 +289,13 @@ The Lustre plugin adds the following data items.
 :   Number of read operations.
 
 **ReadMB**
-:   Number of megabytes read.
+:   Number of mebibytes read.
 
 **Writes**
 :   Number of write operations.
 
 **WriteMB**
-:   Number of megabytes written.
+:   Number of mebibytes written.
 
 ### Network Data
 
@@ -314,10 +314,10 @@ in addition to the following data items.
 :   Number of packets going out.
 
 **InMB**
-:   Number of megabytes coming in through the interface.
+:   Number of mebibytes coming in through the interface.
 
 **OutMB**
-:   Number of megabytes going out through the interface.
+:   Number of mebibytes going out through the interface.
 
 ### Task Data
 
@@ -339,22 +339,22 @@ The job accounting gather plugins add the following data items.
 :   CPU Utilization during the interval.
 
 **GPUMemMB**
-:   GPU memory used, in megabytes.
+:   GPU memory used, in mebibytes.
 
 **GPUUtilization**
 :   GPU utilization during the interval.
 
 **RSS**
-:   Value of RSS at time of sample.
+:   Kibibytes of RSS at time of sample.
 
 **VMSize**
-:   Value of VM Size at time of sample.
+:   Kibibytes of VM Size at time of sample.
 
 **Pages**
 :   Pages used in sample.
 
 **ReadMB**
-:   Number of megabytes read from local disk.
+:   Number of mebibytes read from local disk.
 
 **WriteMB**
-:   Number of megabytes written to local disk.
+:   Number of mebibytes written to local disk.

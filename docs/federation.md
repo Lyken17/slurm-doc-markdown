@@ -30,6 +30,20 @@ Version 26.11
 
 # Slurm Federated Scheduling Guide
 
+**WARNING**: Federation support is deprecated and may be removed in a
+future release. Starting with Slurm 26.11.1, **slurmctld** exits with a fatal
+error at startup if the cluster is part of a federation.
+Consider using [Multi-Cluster Operation](multi_cluster.md) instead.
+If federation is no longer needed, remove the cluster from the federation as
+described in the [configuration](#configuration) section.
+If federation is still needed:
+
+1. Add **FederationParameters=fed\_enable** to **slurm.conf** and restart
+   to acknowledge the warning and allow Slurm to start
+2. Contact [slurm-federation@nvidia.com](mailto:slurm-federation@nvidia.com) with information about your use case
+
+## Contents
+
 * [Overview](#overview)
 * [Configuration](#configuration)
 * [Federated Job IDs](#jobids)

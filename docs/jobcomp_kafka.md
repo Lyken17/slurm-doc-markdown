@@ -50,16 +50,18 @@ all with the same `jobid` value.
 ## Requirements
 
 The plugin serializes the subset of fields to JSON before each produce
-attempt. The serialization is done using the Slurm serialization plugins, so the
-**libjson-c** development files are an indirect prerequisite for this plugin.
+attempt. The serialization is done using the Slurm serialization plugins, so a
+serializer plugin that provides JSON must be loaded. By default, all available
+serializers are loaded, including `serializer/xjson`, which provides
+JSON and is always built. If
+[SerializerPlugins](slurm.conf.md#OPT_SerializerPlugins) is set,
+it must include **json** or **xjson**.
 
 The plugin offloads part of the client producer work to **librdkafka** and
-consumes its API, thus the library development files are another prerequisite.
+consumes its API, thus the library development files are a prerequisite.
 
 * [librdkafka](https://github.com/confluentinc/librdkafka)
   development files
-* [libjson-c](related_software.md#json) development
-  files
 
 ## Configuration
 

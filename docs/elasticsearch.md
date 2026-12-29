@@ -48,10 +48,16 @@ diagrams, tables, histograms and/or apply customized filters when searching.
 
 ## Prerequisites
 
-The plugin requires additional libraries for compilation:
+The plugin requires an additional library for compilation:
 
 * [libcurl](https://curl.se/libcurl) development files
-* [JSON-C](related_software.md#json)
+
+The plugin serializes job records to JSON, so a serializer plugin that
+provides JSON must be loaded. By default, all available serializers are
+loaded, including `serializer/xjson`, which provides JSON and is
+always built. If
+[SerializerPlugins](slurm.conf.md#OPT_SerializerPlugins) is set,
+it must include **json** or **xjson**.
 
 ## Configuration
 

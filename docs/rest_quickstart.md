@@ -64,16 +64,19 @@ See also:
 
 ## Prerequisites
 
-The following development libraries are required at compile time
+One of the following development libraries is required at compile time
 in order for slurmrestd to be compiled (minimum versions are on the related
 software page linked below):
 
 * [HTTP Parser](related_software.md#httpparser)
-* [JSON-C](related_software.md#json)
+* [llhttp](related_software.md#llhttp)
 
 The following development libraries are optional; if present at compile time
 the related functionality will be available:
 
+* [JSON-C](related_software.md#json) (for the
+  `serializer/json` plugin; `serializer/xjson` needs
+  no library)
 * [YAML](related_software.md#yaml) (YAML support)
 * [JWT](related_software.md#jwt)
   (authentication for socket-based clients)

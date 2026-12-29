@@ -349,7 +349,8 @@ Tips for troubleshooting common issues are listed below:
   in *SlurmctldLogFile*](#large_time)
 * ["Duplicate entry" causes slurmdbd to
   fail](#mysql_duplicate)
-* ["Unable to find plugin: serializer/json"](#json_serializer)
+* ["could not find plugin for
+  application/json" (or application/yaml)](#json_serializer)
 
 ### Slurm is not responding
 
@@ -612,31 +613,46 @@ Bye
 $ mysql -u<user> -p<pass> </tmp/slurm_db_backup.sql
 ```
 
-### "Unable to find plugin: serializer/json"
+### "could not find plugin for application/json" (or application/yaml)
 
-Several parts of Slurm have swapped to using our centralized serializer
-code. JSON or YAML plugins are only required if one of the functions that
-require it is executed. If one of the functions is executed it will fail to
-create the JSON/YAML output and the linker will fail with the following error:
-
-```
-slurmctld: fatal: Unable to find plugin: serializer/json
-```
-
-In most cases, these are required for new functionality added after Slurm 20.02.
-However, with each release, we have been adding more places that use the
-serializer plugins. Because the list is evolving we do not plan on listing all
-the commands that require the plugins but will instead provide the error
-(shown above). To correct the issue, please make sure that Slurm is configured,
-compiled and installed with the relevant JSON or YAML library (or preferably
-both). Configure can be made to explicitly request these libraries:
+Several parts of Slurm use the centralized serializer plugins to produce or
+parse JSON and YAML. A serializer plugin for a format is only required when a
+function that needs that format is executed. If no loaded plugin provides it,
+the function fails with an error such as:
 
 ```
-./configure --with-json=PATH --with-yaml=PATH $@
+slurmctld: fatal: serializer_required: could not find plugin for application/json
 ```
+
+The list of places that use the serializer plugins grows with each release, so
+it is not documented here. Use the error above to find the missing format.
+
+For **application/json**, the `serializer/xjson` plugin is always
+built and needs no external library. Make sure that at least one of the
+`serializer/xjson` or `serializer/json` plugins is
+installed. To use the `serializer/json` plugin, Slurm must be
+configured, compiled, and installed with the JSON-C library. Configure can be
+made to explicitly request it:
+
+```
+./configure --with-json=PATH $@
+```
+
+If [SerializerPlugins](slurm.conf.md#OPT_SerializerPlugins) is set,
+it must include **xjson** or **json**.
+
+For **application/yaml**, Slurm must be configured, compiled, and
+installed with libyaml. Configure can be made to explicitly request it:
+
+```
+./configure --with-yaml=PATH $@
+```
+
+If [SerializerPlugins](slurm.conf.md#OPT_SerializerPlugins) is set,
+it must include **yaml**.
 
 Most distributions include packages to make installation relatively easy.
 Please make sure to install the 'dev' or 'devel' packages along with the
-library packages. We also provide explicit instructions on how to install from
-source: [libyaml](related_software.md#yaml) and
-[json-c](related_software.md#json).
+library packages. We also provide explicit instructions on how to install
+[JSON-C](related_software.md#json) and
+[libyaml](related_software.md#yaml) from source.

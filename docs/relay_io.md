@@ -182,9 +182,9 @@ scraper <-- relay-io.sock -+-- slurmstepd  (one step's output)
                                (all connect)
 ```
 
-**max\_log\_kbytes** caps the task output one record carries, 4
-kilobytes by default. Output longer than that is split across several records
-rather than truncated.
+**max\_log\_kbytes** caps the task output one record carries, 4 KiB by
+default. Output longer than that is split across several records rather than
+truncated.
 
 The cap counts the task's output after NULL escaping and UTF-8 sanitizing,
 so a NULL takes six bytes of the budget and a byte that is not valid UTF-8
@@ -204,7 +204,7 @@ created, so raise it before the scraper binds: set it persistently, in
 it, or the running socket keeps the old limit.
 
 **NOTE**: A datagram also cannot exceed the sending socket's buffer,
-which is **net.core.wmem\_default** and is often around 200KB, raisable only
+which is **net.core.wmem\_default** and is often around 200 KiB, raisable only
 as far as **net.core.wmem\_max**. **max\_log\_kbytes** must be set below
 that, or a record near the cap cannot be sent at all and is dropped. The
 **slurmd** log reports such drops as:
@@ -214,8 +214,8 @@ that, or a record near the cap cannot be sent at all and is dropped. The
 ```
 
 The shipped
-default of 4 kilobytes leaves room for the worst case, where every byte of a
-line escapes to six and the record reaches about 25KB. A site raising
+default of 4 KiB leaves room for the worst case, where every byte of a line
+escapes to six and the record reaches about 24 KiB. A site raising
 **max\_log\_kbytes** for fewer, larger records has to keep six times the new
 value, plus the identity fields, under **net.core.wmem\_default**, or raise
 that sysctl to match.
@@ -414,7 +414,7 @@ a line boundary, so it is also set on a trailing line that had no newline when
 the step ended.
 
 With **--unbuffered** there is no line structure to rely on, so output is
-emitted in chunks of at most 1KiB marked **unbuffered** instead. Those
+emitted in chunks of at most 1 KiB marked **unbuffered** instead. Those
 records are never marked **partial**: they are cut at an arbitrary offset by
 definition,
 which **unbuffered** already says. Batch script output is ordinary buffered
@@ -435,9 +435,9 @@ six, depending on which JSON serializer is loaded. About 250 bytes of every
 record go to the identity fields as well. These
 figures are approximate because more than one serializer can serve
 **application/json** and they do not escape identically. So a record
-carrying the default 4 kilobytes of plain text is a little over that, while
-the same cap filled with control characters produces a record roughly six
-times its size.
+carrying the default 4 KiB of plain text is a little over that, while the same
+cap filled with control characters produces a record roughly six times its
+size.
 
 Each piece but the last is marked **partial**, so a consumer joins records
 for the same job, step, task, and stream until it reads one without it. A chain
@@ -493,7 +493,7 @@ below the datagram size the socket can actually take.
 Output on its way to becoming a record is never dropped. Each stream being
 relayed holds what the task wrote until the relay has turned it into records,
 and once a stream is holding as much as its buffer allows the task waits rather
-than losing what it wrote. That buffer holds 128 kilobytes, or twice
+than losing what it wrote. That buffer holds 128 KiB, or twice
 **max\_log\_kbytes** when that is larger, so that several records can queue
 up before a task is held at all. A task that
 outruns the relay is therefore slowed to the rate the relay can serialize,

@@ -283,7 +283,11 @@ The following configuration parameters of interest include:
     none.
 
     **NOTE**: The **SLURM\_RESUME\_FILE** will only exist and be
-    usable if Slurm was compiled with the [JSON-C](related_software.md#json) serializer library.
+    usable if a serializer plugin that provides JSON is loaded. By default, all
+    available serializers are loaded, including
+    `serializer/xjson`, which provides JSON and is always built. If
+    [SerializerPlugins](slurm.conf.md#OPT_SerializerPlugins) is
+    set, it must include **json** or **xjson**.
 
 **ResumeRate**
 :   Maximum number of nodes to be removed from power saving mode per

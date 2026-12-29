@@ -56,6 +56,7 @@ See also:
   + [JSON Web Token (JWT) Authentication](#jwt)
   + [Local Authentication](#local_auth)
   + [Authenticating Proxy](#auth_proxy)* [Job Environment](#job_environment)
+  * [Canceling and Signaling Jobs](#job_signaling)
   * [Python Guide](#python-guide)
     + [Setup](#python-setup)
     + [Usage Overview](#python-usage-overview)
@@ -260,6 +261,34 @@ The job name is exported as follows:
   from 0 in the order of the **jobs** array. See
   [Environment Variables](heterogeneous_jobs.md#env_var) for
   heterogeneous jobs.
+
+## Canceling and Signaling Jobs
+
+The `DELETE /slurm/{version}/job/{job_id}` endpoint defaults its
+`flags` query parameter to `FULL_JOB`, which is equivalent
+to **scancel --full**. Specifying a value for `flags` in the query
+replaces this default. The `DELETE /slurm/{version}/jobs` endpoint
+sets no default for the `flags` fields in its request body. Its
+default behavior matches **scancel** when neither **--batch** nor
+**--full** is specified.
+
+Explicitly sending a signal with **scancel --signal** is different from
+ordinary cancellation. For signals other than `SIGKILL`, it signals
+job steps without signaling the batch script. To request this behavior through
+the single-job DELETE endpoint, specify both `signal` and
+`flags=FULL_STEPS_ONLY` as query parameters. For example, the REST
+equivalent of `scancel --signal=TERM 123` is:
+
+```
+DELETE /slurm/{version}/job/123?signal=TERM&flags=FULL_STEPS_ONLY
+```
+
+For running jobs, setting `FULL_STEPS_ONLY` when sending
+`SIGKILL` kills only the job steps and does not cancel the job.
+Pending, configuring, and suspended jobs are still canceled.
+
+See [scancel](scancel.md) for the descriptions of
+**--signal**, **--batch**, and **--full**.
 
 ## Python Guide
 

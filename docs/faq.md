@@ -165,11 +165,8 @@ Version 26.11
 
 ### Accounting Database
 
-* [Why should I use the slurmdbd instead of the
-  regular database plugins?](#slurmdbd)
 * [How critical is configuring high availability for my
   database?](#ha_db)
-* [How can I use double quotes in MySQL queries?](#sql)
 
 ### Compute Nodes (slurmd)
 
@@ -1381,24 +1378,6 @@ had a "none" plugin are:
 
 ### Accounting Database
 
-**Why should I use the slurmdbd instead of the
-regular database plugins?**  
-While the normal storage plugins will work fine without the added
-layer of the slurmdbd there are some great benefits to using the
-slurmdbd.
-
-1. Added security. Using the slurmdbd you can have an authenticated
-   connection to the database.
-2. Offloading processing from the controller. With the slurmdbd there is no
-   slowdown to the controller due to a slow or overloaded database.
-3. Keeping enterprise wide accounting from all Slurm clusters in one database.
-   The slurmdbd is multi-threaded and designed to handle all the
-   accounting for the entire enterprise.
-4. With the database plugins you can query with sacct accounting stats from
-   any node Slurm is installed on. With the slurmdbd you can also query any
-   cluster using the slurmdbd from any other cluster's nodes. Other tools like
-   sreport are also available.
-
 **How critical is configuring high availability for my
 database?**
 
@@ -1414,19 +1393,6 @@ database?**
     failure
   + Use shared storage for primary/backup mysql servers database, and start
     backup on primary mysql failure.
-
-**How can I use double quotes in MySQL queries?**  
-Execute:
-
-```
-SET session sql_mode='ANSI_QUOTES';
-```
-
-This will allow double quotes in queries like this:
-
-```
-show columns from "tux_assoc_table" where Field='is_def';
-```
 
 ### Compute Nodes (slurmd)
 

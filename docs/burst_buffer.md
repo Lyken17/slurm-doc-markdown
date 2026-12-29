@@ -130,10 +130,14 @@ explains how a job can request using the burst buffer APIs.
   [burst\_buffer.conf](burst_buffer.conf.md) manual
   for more information.
 * The JSON-C library must be installed in order to build Slurm's
-  `burst_buffer/datawarp` and `burst_buffer/lua` plugins,
-  which must parse JSON format data. See Slurm's
-  [JSON installation information](related_software.md#json) for
-  details.
+  `burst_buffer/datawarp` plugin, which must parse JSON format data.
+  See Slurm's [JSON installation
+  information](related_software.md#json) for details.
+* The `burst_buffer/lua` plugin needs no JSON library to build,
+  but it parses JSON at run time. A serializer plugin that provides JSON must be
+  loaded. If
+  [SerializerPlugins](slurm.conf.md#OPT_SerializerPlugins) is set,
+  it must include **json** or **xjson**.
 
 ### Datawarp
 

@@ -36,7 +36,7 @@ More information: <https://www.schedmd.com/>
 
 Contact Info: <sales@schedmd.com>
 
-Version: Slurm-26.11.1
+Version: Slurm-26.11.2
 
 BasePath:
 
@@ -158,11 +158,11 @@ Path Parameter — Job ID default: null
 
 signal (optional)
 
-Query Parameter — Signal to send to Job default: null
+Query Parameter — Signal to send to Job. For signals other than SIGKILL, set flags to FULL\_STEPS\_ONLY to match plain scancel --signal behavior. default: null
 
 flags (optional)
 
-Query Parameter — Signalling flags default: null
+Query Parameter — Signaling flags. Defaults to FULL\_JOB if omitted, which is equivalent to scancel's --full option. default: null
 
 ### Return type
 
@@ -21481,7 +21481,7 @@ memory\_per\_node (optional)
 
 temporary\_disk\_per\_node (optional)
 
-[Long](#long) Minimum tmp disk space required per node format: int64
+[Long](#long) Minimum tmp disk space in mebibytes required per node format: int64
 
 selinux\_context (optional)
 
@@ -22225,7 +22225,7 @@ account (optional)
 
 flags (optional)
 
-[array[String]](#string) Filter jobs according to flags
+[array[String]](#string) Signaling flags. No flag set by default, which is equivalent to the behavior of scancel without --batch or --full.
 
 Enum:
 
@@ -22667,7 +22667,7 @@ cores\_per\_socket (optional)
 
 mem\_alloc (optional)
 
-[Long](#long) Allocated memory format: int64
+[Long](#long) Allocated memory in mebibytes format: int64
 
 core\_bitmap (optional)
 

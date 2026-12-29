@@ -246,10 +246,7 @@ There are several important configuration parameters relating to preemption:
   be set by default on jobs, causing this restriction to be universal.
 
 To enable preemption after making the configuration changes described above,
-restart Slurm if it is already running. Any change to the plugin settings in
-Slurm requires a full restart of the daemons. If you just change the partition
-*PriorityTier* or *OverSubscribe* setting, this can be updated with
-*scontrol reconfig*.
+restart or reconfigure Slurm.
 
 If a job request restricts Slurm's ability to run jobs from multiple users or
 accounts on a node by using the "--exclusive=user" or "--exclusive=mcs" job

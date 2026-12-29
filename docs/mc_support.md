@@ -188,13 +188,13 @@ See also 'srun --help'
 
 ### Memory as a Consumable Resource
 
-The --mem flag specifies the maximum amount of memory in MiB
-needed by the job per node. This flag is used to support the memory
+The --mem flag specifies the real memory required by the job on each node,
+in MiB unless a unit suffix is given. This flag is used to support the memory
 as a consumable resource allocation strategy.
 
 ```
---mem=MB      maximum amount of real memory per node
-              required by the job.
+--mem=size[units]
+              real memory required per node
 ```
 
 This flag allows the scheduler to co-allocate jobs on specific nodes

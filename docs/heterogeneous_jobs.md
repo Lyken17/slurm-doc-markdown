@@ -633,14 +633,14 @@ SLURM_JOB_NODELIST=nid[00001,00011-00012]
 
 ## Examples
 
-Create a heterogeneous resource allocation containing one node with 256GB
+Create a heterogeneous resource allocation containing one node with 256 GiB
 of memory and a feature of "haswell" plus 2176 cores on 32 nodes with a
 feature of "knl". Then launch a program called "server" on the "haswell" node
 and "client" on the "knl" nodes. Each application will be in its own
 MPI\_COMM\_WORLD.
 
 ```
-salloc -N1 --mem=256GB -C haswell : \
+salloc -N1 --mem=256G -C haswell : \
        -n2176 -N32 --ntasks-per-core=1 -C knl bash
 srun server &
 srun --het-group=1 client &
@@ -651,7 +651,7 @@ This variation of the above example launches programs "server" and "client"
 in a single MPI\_COMM\_WORLD.
 
 ```
-salloc -N1 --mem=256GB -C haswell : \
+salloc -N1 --mem=256G -C haswell : \
        -n2176 -N32 --ntasks-per-core=1 -C knl bash
 srun server : client
 ```

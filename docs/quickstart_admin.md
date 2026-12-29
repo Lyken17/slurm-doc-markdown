@@ -130,7 +130,7 @@ the convention on Debian-based distros is **libNAME-dev**.
 | **PAM support** | *PAM* |
 | **PMIx support** (requires `--with-pmix` at build time) | *pmix* |
 | **Readline support** in `scontrol` and `sacctmgr` interactive modes | *readline* |
-| `slurmrestd`([restd node](#restd)) | *[http\_parser](related_software.md#httpparser)* or *[llhttp](related_software.md#llhttp)*  *[json-c](related_software.md#json)*  *[yaml](related_software.md#yaml)* (optional)  *[jwt](related_software.md#jwt)* (optional)  *[s2n](tls.md#s2n)* (optional) |
+| `slurmrestd`([restd node](#restd)) | *[http\_parser](related_software.md#httpparser)* or *[llhttp](related_software.md#llhttp)*  *[json-c](related_software.md#json)* (optional, only for the `serializer/json` plugin)  *[yaml](related_software.md#yaml)* (optional)  *[jwt](related_software.md#jwt)* (optional)  *[s2n](tls.md#s2n)* (optional) |
 | `sview` ([man page](sview.md)) | *gtk+-2.0* |
 | `switch/hpe_slingshot` | *cray-libcxi*  *curl*  *json-c* |
 | NUMA support with `task/affinity` | *numa* |
